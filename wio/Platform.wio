@@ -1,0 +1,293 @@
+use Core;
+use Types;
+use InputTypes;
+use Internal::Native;
+use std::result;
+
+realm WioWindow {
+    fn RawMouseMotionSupported() -> std::Result<bool> {
+        mut value = false;
+        let code = Internal::RawMouseMotionSupported(ref value);
+
+        if (code != 0) return std::Err<bool>(NativeError(code));
+
+        return std::Ok<bool>(value);
+    }
+
+    fn GetMonitorCount() -> std::Result<i32> {
+        mut count = 0;
+        let code = Internal::GetMonitorCount(ref count);
+
+        if (code != 0) return std::Err<i32>(NativeError(code));
+
+        return std::Ok<i32>(count);
+    }
+
+    fn GetMonitorName(index: i32 = -1) -> std::Result<string> {
+        let value = Internal::GetMonitorName(index);
+        let code = Internal::LastCode();
+
+        if (code != 0) return std::Err<string>(NativeError(code));
+
+        return std::Ok<string>(value);
+    }
+
+    fn GetMonitorWorkArea(index: i32 = -1) -> std::Result<MonitorWorkArea> {
+        mut value = MonitorWorkArea();
+        let code = Internal::GetMonitorWorkArea(index, ref value.x, ref value.y, ref value.width, ref value.height);
+
+        if (code != 0) return std::Err<MonitorWorkArea>(NativeError(code));
+
+        return std::Ok<MonitorWorkArea>(value);
+    }
+
+    fn GetMonitorPosition(index: i32 = -1) -> std::Result<WindowPosition> {
+        mut value = WindowPosition();
+        let code = Internal::GetMonitorPosition(index, ref value.x, ref value.y);
+
+        if (code != 0) return std::Err<WindowPosition>(NativeError(code));
+
+        return std::Ok<WindowPosition>(value);
+    }
+
+    fn GetMonitorPhysicalSize(index: i32 = -1) -> std::Result<WindowSize> {
+        mut value = WindowSize();
+        let code = Internal::GetMonitorPhysicalSize(index, ref value.width, ref value.height);
+
+        if (code != 0) return std::Err<WindowSize>(NativeError(code));
+
+        return std::Ok<WindowSize>(value);
+    }
+
+    fn GetMonitorScale(index: i32 = -1) -> std::Result<ContentScale> {
+        mut value = ContentScale();
+        let code = Internal::GetMonitorScale(index, ref value.x, ref value.y);
+
+        if (code != 0) return std::Err<ContentScale>(NativeError(code));
+
+        return std::Ok<ContentScale>(value);
+    }
+
+    fn GetVideoModeCount(index: i32 = -1) -> std::Result<i32> {
+        mut value = 0;
+        let code = Internal::GetVideoModeCount(index, ref value);
+
+        if (code != 0) return std::Err<i32>(NativeError(code));
+
+        return std::Ok<i32>(value);
+    }
+
+    fn GetVideoMode(index: i32 = -1, modeIndex: i32 = -1) -> std::Result<VideoMode> {
+        mut value = VideoMode();
+        let code = Internal::GetVideoMode(index, modeIndex, ref value.width, ref value.height, ref value.redBits, ref value.greenBits, ref value.blueBits, ref value.refreshRate);
+
+        if (code != 0) return std::Err<VideoMode>(NativeError(code));
+
+        return std::Ok<VideoMode>(value);
+    }
+
+    fn GetGamepad(index: i32 = 0) -> std::Result<GamepadState> {
+        mut value = GamepadState();
+        let code = Internal::GetGamepad(index, ref value.connected, ref value.buttons, ref value.leftX, ref value.leftY, ref value.rightX, ref value.rightY, ref value.leftTrigger, ref value.rightTrigger);
+
+        if (code != 0) return std::Err<GamepadState>(NativeError(code));
+
+        return std::Ok<GamepadState>(value);
+    }
+
+    fn GetDeviceEventInfo() -> std::Result<DeviceEventInfo> {
+        mut value = DeviceEventInfo();
+        let code = Internal::GetDeviceEventCount(ref value.count, ref value.dropped);
+
+        if (code != 0) return std::Err<DeviceEventInfo>(NativeError(code));
+
+        return std::Ok<DeviceEventInfo>(value);
+    }
+
+    fn GetDeviceEvent(index: i32) -> std::Result<DeviceEvent> {
+        mut value = DeviceEvent();
+        let code = Internal::GetDeviceEvent(index, ref value.kind, ref value.slot);
+
+        if (code != 0) return std::Err<DeviceEvent>(NativeError(code));
+
+        return std::Ok<DeviceEvent>(value);
+    }
+
+    fn GetJoystickInfo(slot: i32) -> std::Result<JoystickInfo> {
+        mut value = JoystickInfo();
+        let code = Internal::GetJoystickInfo(slot, ref value.connected, ref value.mapped, ref value.axes, ref value.buttons, ref value.hats);
+
+        if (code != 0) return std::Err<JoystickInfo>(NativeError(code));
+
+        return std::Ok<JoystickInfo>(value);
+    }
+
+    fn GetJoystickName(slot: i32) -> std::Result<string> {
+        let value = Internal::GetJoystickName(slot, false);
+        let code = Internal::LastCode();
+
+        if (code != 0) return std::Err<string>(NativeError(code));
+
+        return std::Ok<string>(value);
+    }
+
+    fn GetJoystickGuid(slot: i32) -> std::Result<string> {
+        let value = Internal::GetJoystickName(slot, true);
+        let code = Internal::LastCode();
+
+        if (code != 0) return std::Err<string>(NativeError(code));
+
+        return std::Ok<string>(value);
+    }
+
+    fn UpdateGamepadMappings(mappings: string) -> std::UnitResult {
+        return Status(Internal::UpdateGamepadMappings(mappings));
+    }
+
+    fn GetKeyName(key: Key) -> std::Result<string> {
+        let value = Internal::GetKeyName(key.Value(), 0);
+        let code = Internal::LastCode();
+
+        if (code != 0) return std::Err<string>(NativeError(code));
+
+        return std::Ok<string>(value);
+    }
+
+    fn GetScancodeName(scancode: i32) -> std::Result<string> {
+        let value = Internal::GetKeyName(-1, scancode);
+        let code = Internal::LastCode();
+
+        if (code != 0) return std::Err<string>(NativeError(code));
+
+        return std::Ok<string>(value);
+    }
+
+    fn GetJoystickAxis(slot: i32, index: i32) -> std::Result<f32> {
+        mut value = 0.0f32;
+        let code = Internal::GetJoystickAxis(slot, index, ref value);
+
+        if (code != 0) return std::Err<f32>(NativeError(code));
+
+        return std::Ok<f32>(value);
+    }
+
+    fn GetJoystickButton(slot: i32, index: i32) -> std::Result<bool> {
+        mut value = false;
+        let code = Internal::GetJoystickButton(slot, index, ref value);
+
+        if (code != 0) return std::Err<bool>(NativeError(code));
+
+        return std::Ok<bool>(value);
+    }
+
+    fn GetJoystickHat(slot: i32, index: i32) -> std::Result<i32> {
+        mut value = 0;
+        let code = Internal::GetJoystickHat(slot, index, ref value);
+
+        if (code != 0) return std::Err<i32>(NativeError(code));
+
+        return std::Ok<i32>(value);
+    }
+
+    fn GetKeyScancode(key: Key) -> std::Result<i32> {
+        mut value = 0;
+        let code = Internal::GetKeyScancode(key.Value(), ref value);
+
+        if (code != 0) return std::Err<i32>(NativeError(code));
+
+        return std::Ok<i32>(value);
+    }
+
+    fn GetPlatform() -> std::Result<PlatformKind> {
+        mut value = 0;
+        let code = Internal::GetPlatform(ref value);
+        if (code != 0) return std::Err<PlatformKind>(NativeError(code));
+        if (value == 1) return std::Ok<PlatformKind>(PlatformKind::Windows);
+        if (value == 2) return std::Ok<PlatformKind>(PlatformKind::MacOS);
+        if (value == 3) return std::Ok<PlatformKind>(PlatformKind::X11);
+        if (value == 4) return std::Ok<PlatformKind>(PlatformKind::Wayland);
+        if (value == 5) return std::Ok<PlatformKind>(PlatformKind::Headless);
+        return std::Ok<PlatformKind>(PlatformKind::Unknown);
+    }
+
+    fn GetClipboardText() -> std::Result<string> {
+        let value = Internal::GetClipboardText();
+        let code = Internal::LastCode();
+        if (code != 0) return std::Err<string>(NativeError(code));
+        return std::Ok<string>(value);
+    }
+
+    fn SetClipboardText(text: string) -> std::UnitResult {
+        return Status(Internal::SetClipboardText(text));
+    }
+
+    fn GetGamepadName(index: i32 = 0) -> std::Result<string> {
+        let value = Internal::GetGamepadName(index);
+        let code = Internal::LastCode();
+        if (code != 0) return std::Err<string>(NativeError(code));
+        return std::Ok<string>(value);
+    }
+
+    fn GetGamepadFrame(index: i32 = 0) -> std::Result<GamepadFrame> {
+        mut value = GamepadFrame();
+        let code = Internal::GetGamepadFrame(index, ref value.connected, ref value.buttons,
+            ref value.pressed, ref value.released, ref value.leftX, ref value.leftY,
+            ref value.rightX, ref value.rightY, ref value.leftTrigger, ref value.rightTrigger);
+        if (code != 0) return std::Err<GamepadFrame>(NativeError(code));
+        return std::Ok<GamepadFrame>(value);
+    }
+
+    fn IsGamepadButtonDown(frame: view GamepadFrame, button: GamepadButton) -> bool {
+        return (frame.buttons & (1 << button.Value())) != 0;
+    }
+
+    fn IsGamepadButtonPressed(frame: view GamepadFrame, button: GamepadButton) -> bool {
+        return (frame.pressed & (1 << button.Value())) != 0;
+    }
+
+    fn IsGamepadButtonReleased(frame: view GamepadFrame, button: GamepadButton) -> bool {
+        return (frame.released & (1 << button.Value())) != 0;
+    }
+
+    fn GetDeviceEventSnapshot() -> std::Result<DeviceEventSnapshot> {
+        let frame = GetFrameNumber?();
+        let info = GetDeviceEventInfo?();
+        mut events: DeviceEvent[] = [];
+        events.Reserve(info.count fit usize);
+        for (mut index = 0; index < info.count; index += 1) {
+            events.Push(GetDeviceEvent?(index));
+        }
+        return std::Ok<DeviceEventSnapshot>(DeviceEventSnapshot(frame, events, info.dropped));
+    }
+
+    fn GetMonitorInfo(index: i32 = -1) -> std::Result<MonitorInfo> {
+        // -1 is the primary-monitor selector, not a persistent enumeration ID.
+        let name = GetMonitorName?(index);
+        let position = GetMonitorPosition?(index);
+        let workArea = GetMonitorWorkArea?(index);
+        let physicalSize = GetMonitorPhysicalSize?(index);
+        let scale = GetMonitorScale?(index);
+        let mode = GetVideoMode?(index);
+        return std::Ok<MonitorInfo>(MonitorInfo(index, name, position, workArea, physicalSize, scale, mode));
+    }
+
+    fn GetMonitors() -> std::Result<MonitorInfo[]> {
+        let count = GetMonitorCount?();
+        mut monitors: MonitorInfo[] = [];
+        monitors.Reserve(count fit usize);
+        for (mut index = 0; index < count; index += 1) {
+            monitors.Push(GetMonitorInfo?(index));
+        }
+        return std::Ok<MonitorInfo[]>(monitors);
+    }
+
+    fn GetVideoModes(index: i32 = -1) -> std::Result<VideoMode[]> {
+        let count = GetVideoModeCount?(index);
+        mut modes: VideoMode[] = [];
+        modes.Reserve(count fit usize);
+        for (mut i = 0; i < count; i += 1) {
+            modes.Push(GetVideoMode?(index, i));
+        }
+        return std::Ok<VideoMode[]>(modes);
+    }
+}

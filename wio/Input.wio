@@ -1,0 +1,140 @@
+use Core;
+use InputTypes;
+use Internal::Native;
+use std::result;
+
+realm WioWindow {
+    fn DecodeButton(bits: i32) -> ButtonState {
+        return ButtonState(
+            (bits & 1) != 0,
+            (bits & 2) != 0,
+            (bits & 4) != 0,
+            (bits & 8) != 0);
+    }
+
+    // A non-owning view of one window's published input frame.
+    object InputState {
+        private id: u64;
+
+        OnConstruct(id: u64) {
+            self.id = id;
+        }
+
+        public fn GetKey(key: Key) -> std::Result<ButtonState> {
+            mut bits = 0;
+            let code = Internal::GetKeyBits(self.id, key.Value(), ref bits);
+
+            if (code != 0) return std::Err<ButtonState>(NativeError(code));
+
+            return std::Ok<ButtonState>(DecodeButton(bits));
+        }
+
+        public fn GetMouseButton(button: MouseButton) -> std::Result<ButtonState> {
+            mut bits = 0;
+            let code = Internal::GetMouseBits(self.id, button.Value(), ref bits);
+
+            if (code != 0) return std::Err<ButtonState>(NativeError(code));
+
+            return std::Ok<ButtonState>(DecodeButton(bits));
+        }
+
+        public fn IsKeyDown(key: Key) -> std::Result<bool> {
+            let state = self.GetKey?(key);
+
+            return std::Ok<bool>(state.down);
+        }
+
+        public fn IsKeyUp(key: Key) -> std::Result<bool> {
+            let state = self.GetKey?(key);
+
+            return std::Ok<bool>(not state.down);
+        }
+
+        public fn IsKeyPressed(key: Key) -> std::Result<bool> {
+            let state = self.GetKey?(key);
+
+            return std::Ok<bool>(state.pressed);
+        }
+
+        public fn IsKeyReleased(key: Key) -> std::Result<bool> {
+            let state = self.GetKey?(key);
+
+            return std::Ok<bool>(state.released);
+        }
+
+        public fn IsKeyRepeated(key: Key) -> std::Result<bool> {
+            let state = self.GetKey?(key);
+
+            return std::Ok<bool>(state.repeated);
+        }
+
+        public fn IsMouseButtonDown(button: MouseButton) -> std::Result<bool> {
+            let state = self.GetMouseButton?(button);
+            return std::Ok<bool>(state.down);
+        }
+
+        public fn IsMouseButtonUp(button: MouseButton) -> std::Result<bool> {
+            let state = self.GetMouseButton?(button);
+            return std::Ok<bool>(not state.down);
+        }
+
+        public fn IsMouseButtonPressed(button: MouseButton) -> std::Result<bool> {
+            let state = self.GetMouseButton?(button);
+            return std::Ok<bool>(state.pressed);
+        }
+
+        public fn IsMouseButtonReleased(button: MouseButton) -> std::Result<bool> {
+            let state = self.GetMouseButton?(button);
+            return std::Ok<bool>(state.released);
+        }
+
+        public fn GetModifiers() -> std::Result<Modifiers> {
+            mut bits = 0;
+            let code = Internal::GetModifiers(self.id, ref bits);
+
+            if (code != 0) return std::Err<Modifiers>(NativeError(code));
+
+            let value = Modifiers(
+                (bits & 1) != 0,
+                (bits & 2) != 0,
+                (bits & 4) != 0,
+                (bits & 8) != 0,
+                (bits & 16) != 0,
+                (bits & 32) != 0);
+
+            return std::Ok<Modifiers>(value);
+        }
+
+        public fn GetPointer() -> std::Result<PointerState> {
+            mut value = PointerState();
+            let code = Internal::GetPointer(self.id, ref value.x, ref value.y,
+                ref value.deltaX, ref value.deltaY, ref value.scrollX, ref value.scrollY);
+
+            if (code != 0) return std::Err<PointerState>(NativeError(code));
+
+            return std::Ok<PointerState>(value);
+        }
+
+        public fn GetCharacters() -> std::Result<CharacterInput> {
+            mut count = 0;
+            mut dropped = 0u32;
+            let code = Internal::GetCharacterCount(self.id, ref count, ref dropped);
+
+            if (code != 0) return std::Err<CharacterInput>(NativeError(code));
+
+            mut characters: u32[] = [];
+            characters.Reserve(count fit usize);
+
+            for (mut index = 0; index < count; index += 1) {
+                mut scalar = 0u32;
+                let read = Internal::GetCharacter(self.id, index, ref scalar);
+
+                if (read != 0) return std::Err<CharacterInput>(NativeError(read));
+
+                characters.Push(scalar);
+            }
+
+            return std::Ok<CharacterInput>(CharacterInput(characters, dropped));
+        }
+    }
+}

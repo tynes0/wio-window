@@ -1,0 +1,106 @@
+use Types;
+use InputTypes;
+use std::result;
+
+realm WioWindow {
+    component KeyEventData {
+        public keyCode: i32;
+        public scancode: i32;
+        public action: InputAction;
+        public modifiers: Modifiers;
+    }
+
+    component MouseButtonEventData {
+        public buttonCode: i32;
+        public action: InputAction;
+        public modifiers: Modifiers;
+    }
+
+    component PointerEventData {
+        public x: f64;
+        public y: f64;
+    }
+
+    component FileDropEventData {
+        public firstPath: i32;
+        public retainedCount: i32;
+        public originalCount: i32;
+    }
+
+    fn IsEvent(event: view WindowEvent, kind: WindowEventKind) -> bool {
+        return event.kind == kind.Value();
+    }
+
+    fn EventTypeError() -> std::ResultError {
+        return std::MakeResultError(std::ResultDomain::custom, -4, "Unexpected window event kind or payload");
+    }
+
+    fn DecodeEventModifiers(bits: i32) -> Modifiers {
+        return Modifiers((bits & 1) != 0, (bits & 2) != 0, (bits & 4) != 0,
+            (bits & 8) != 0, (bits & 16) != 0, (bits & 32) != 0);
+    }
+
+    fn DecodeEventAction(value: i32) -> std::Result<InputAction> {
+        if (value == 0) return std::Ok<InputAction>(InputAction::Release);
+        if (value == 1) return std::Ok<InputAction>(InputAction::Press);
+        if (value == 2) return std::Ok<InputAction>(InputAction::Repeat);
+        return std::Err<InputAction>(EventTypeError());
+    }
+
+    fn DecodeKeyEvent(event: view WindowEvent) -> std::Result<KeyEventData> {
+        if (event.kind != WindowEventKind::KeyChanged.Value()) return std::Err<KeyEventData>(EventTypeError());
+        let action = DecodeEventAction?(event.c);
+        return std::Ok<KeyEventData>(KeyEventData(event.a, event.b, action, DecodeEventModifiers(event.d)));
+    }
+
+    fn DecodeMouseButtonEvent(event: view WindowEvent) -> std::Result<MouseButtonEventData> {
+        if (event.kind != WindowEventKind::MouseButtonChanged.Value()) return std::Err<MouseButtonEventData>(EventTypeError());
+        let action = DecodeEventAction?(event.b);
+        return std::Ok<MouseButtonEventData>(MouseButtonEventData(event.a, action, DecodeEventModifiers(event.c)));
+    }
+
+    fn DecodeSizeEvent(event: view WindowEvent) -> std::Result<WindowSize> {
+        if (event.kind != WindowEventKind::Resized.Value() and event.kind != WindowEventKind::FramebufferResized.Value()) {
+            return std::Err<WindowSize>(EventTypeError());
+        }
+        return std::Ok<WindowSize>(WindowSize(event.a, event.b));
+    }
+
+    fn DecodeMoveEvent(event: view WindowEvent) -> std::Result<WindowPosition> {
+        if (event.kind != WindowEventKind::Moved.Value()) return std::Err<WindowPosition>(EventTypeError());
+        return std::Ok<WindowPosition>(WindowPosition(event.a, event.b));
+    }
+
+    fn DecodePointerEvent(event: view WindowEvent) -> std::Result<PointerEventData> {
+        if (event.kind != WindowEventKind::CursorMoved.Value() and event.kind != WindowEventKind::Scrolled.Value()) {
+            return std::Err<PointerEventData>(EventTypeError());
+        }
+        return std::Ok<PointerEventData>(PointerEventData(event.x, event.y));
+    }
+
+    fn DecodeScaleEvent(event: view WindowEvent) -> std::Result<ContentScale> {
+        if (event.kind != WindowEventKind::ScaleChanged.Value()) return std::Err<ContentScale>(EventTypeError());
+        return std::Ok<ContentScale>(ContentScale(event.x fit f32, event.y fit f32));
+    }
+
+    fn DecodeCharacterEvent(event: view WindowEvent) -> std::Result<u32> {
+        if (event.kind != WindowEventKind::Character.Value() or event.a < 0 or event.a > 1114111 or
+            (event.a >= 55296 and event.a <= 57343)) return std::Err<u32>(EventTypeError());
+        return std::Ok<u32>(event.a fit u32);
+    }
+
+    fn DecodeFileDropEvent(event: view WindowEvent) -> std::Result<FileDropEventData> {
+        if (event.kind != WindowEventKind::FilesDropped.Value() or event.a < 0 or event.b < 0 or event.c < event.b) {
+            return std::Err<FileDropEventData>(EventTypeError());
+        }
+        return std::Ok<FileDropEventData>(FileDropEventData(event.a, event.b, event.c));
+    }
+
+    fn DecodeStateEvent(event: view WindowEvent) -> std::Result<bool> {
+        if (event.kind != WindowEventKind::FocusChanged.Value() and event.kind != WindowEventKind::Minimized.Value() and
+            event.kind != WindowEventKind::Maximized.Value() and event.kind != WindowEventKind::CursorEntered.Value()) {
+            return std::Err<bool>(EventTypeError());
+        }
+        return std::Ok<bool>(event.a != 0);
+    }
+}

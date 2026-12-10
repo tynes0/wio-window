@@ -1,0 +1,349 @@
+realm WioWindow {
+    realm Internal {
+        using cpp::header("WioWindowNative.h");
+
+        [Native, CppName(WioWindow::Native::IsInitialized)]
+        fn IsInitialized() -> bool;
+
+        [Native, CppName(WioWindow::Native::GetKeyBits)]
+        fn GetKeyBits(id: u64, key: i32, bits: ref i32) -> i32;
+
+        [Native, CppName(WioWindow::Native::GetMouseBits)]
+        fn GetMouseBits(id: u64, button: i32, bits: ref i32) -> i32;
+
+        [Native, CppName(WioWindow::Native::GetModifiers)]
+        fn GetModifiers(id: u64, bits: ref i32) -> i32;
+
+        [Native, CppName(WioWindow::Native::GetPointer)]
+        fn GetPointer(id: u64, x: ref f64, y: ref f64, dx: ref f64, dy: ref f64, sx: ref f64, sy: ref f64) -> i32;
+
+        [Native, CppName(WioWindow::Native::GetCharacterCount)]
+        fn GetCharacterCount(id: u64, count: ref i32, dropped: ref u32) -> i32;
+
+        [Native, CppName(WioWindow::Native::GetCharacter)]
+        fn GetCharacter(id: u64, index: i32, scalar: ref u32) -> i32;
+
+        [Native, CppName(WioWindow::Native::Initialize)]
+        fn Initialize() -> i32;
+
+        [Native, CppName(WioWindow::Native::Shutdown)]
+        fn Shutdown() -> i32;
+
+        [Native, CppName(WioWindow::Native::LastCode)]
+        fn LastCode() -> i32;
+
+        [Native, CppName(WioWindow::Native::LastMessage)]
+        fn LastMessage() -> string;
+
+        [Native, CppName(WioWindow::Native::CreateWindow)]
+        fn CreateWindow(
+            width: i32, height: i32, title: string,
+            resizable: bool, visible: bool, openGL: bool,
+            major: i32, minor: i32, debugContext: bool,
+            decorated: bool, floating: bool, maximized: bool, focused: bool,
+            transparent: bool, focusOnShow: bool, samples: i32,
+            profile: i32, forwardCompatible: bool, srgb: bool, doubleBuffer: bool,
+            redBits: i32, greenBits: i32, blueBits: i32, alphaBits: i32,
+            depthBits: i32, stencilBits: i32, scaleToMonitor: bool, scaleFramebuffer: bool,
+            shareContext: u64
+        ) -> u64;
+
+        [Native, CppName(WioWindow::Native::IsAlive)]
+        fn IsAlive(id: u64) -> bool;
+
+        [Native, CppName(WioWindow::Native::Close)]
+        fn Close(id: u64) -> i32;
+
+        [Native, CppName(WioWindow::Native::Abandon)]
+        fn Abandon(id: u64);
+
+        [Native, CppName(WioWindow::Native::PollEvents)]
+        fn PollEvents() -> i32;
+
+        [Native, CppName(WioWindow::Native::WaitEvents)]
+        fn WaitEvents(seconds: f64) -> i32;
+
+        [Native, CppName(WioWindow::Native::ShouldClose)]
+        fn ShouldClose(id: u64, result: ref bool) -> i32;
+
+        [Native, CppName(WioWindow::Native::RequestClose)]
+        fn RequestClose(id: u64) -> i32;
+
+        [Native, CppName(WioWindow::Native::SetTitle)]
+        fn SetTitle(id: u64, title: string) -> i32;
+
+        [Native, CppName(WioWindow::Native::GetSize)]
+        fn GetSize(id: u64, width: ref i32, height: ref i32) -> i32;
+
+        [Native, CppName(WioWindow::Native::GetFramebufferSize)]
+        fn GetFramebufferSize(id: u64, width: ref i32, height: ref i32) -> i32;
+
+        [Native, CppName(WioWindow::Native::SetSize)]
+        fn SetSize(id: u64, width: i32, height: i32) -> i32;
+
+        [Native, CppName(WioWindow::Native::GetPosition)]
+        fn GetPosition(id: u64, x: ref i32, y: ref i32) -> i32;
+
+        [Native, CppName(WioWindow::Native::SetPosition)]
+        fn SetPosition(id: u64, x: i32, y: i32) -> i32;
+
+        [Native, CppName(WioWindow::Native::GetContentScale)]
+        fn GetContentScale(id: u64, x: ref f32, y: ref f32) -> i32;
+
+        [Native, CppName(WioWindow::Native::MakeContextCurrent)]
+        fn MakeContextCurrent(id: u64) -> i32;
+
+        [Native, CppName(WioWindow::Native::SwapBuffers)]
+        fn SwapBuffers(id: u64) -> i32;
+
+        [Native, CppName(WioWindow::Native::SetSwapInterval)]
+        fn SetSwapInterval(id: u64, interval: i32) -> i32;
+
+        [Native, CppName(WioWindow::Native::Show)]
+        fn Show(id: u64) -> i32;
+
+        [Native, CppName(WioWindow::Native::Hide)]
+        fn Hide(id: u64) -> i32;
+
+        [Native, CppName(WioWindow::Native::Focus)]
+        fn Focus(id: u64) -> i32;
+
+        [Native, CppName(WioWindow::Native::Minimize)]
+        fn Minimize(id: u64) -> i32;
+
+        [Native, CppName(WioWindow::Native::Maximize)]
+        fn Maximize(id: u64) -> i32;
+
+        [Native, CppName(WioWindow::Native::Restore)]
+        fn Restore(id: u64) -> i32;
+
+        [Native, CppName(WioWindow::Native::RequestAttention)]
+        fn RequestAttention(id: u64) -> i32;
+
+        [Native, CppName(WioWindow::Native::CancelClose)]
+        fn CancelClose(id: u64) -> i32;
+
+        [Native, CppName(WioWindow::Native::GetWindowFlags)]
+        fn GetWindowFlags(id: u64, bits: ref i32) -> i32;
+
+        [Native, CppName(WioWindow::Native::SetResizable)]
+        fn SetResizable(id: u64, value: bool) -> i32;
+
+        [Native, CppName(WioWindow::Native::SetDecorated)]
+        fn SetDecorated(id: u64, value: bool) -> i32;
+
+        [Native, CppName(WioWindow::Native::SetFloating)]
+        fn SetFloating(id: u64, value: bool) -> i32;
+
+        [Native, CppName(WioWindow::Native::SetAutoIconify)]
+        fn SetAutoIconify(id: u64, value: bool) -> i32;
+
+        [Native, CppName(WioWindow::Native::SetFocusOnShow)]
+        fn SetFocusOnShow(id: u64, value: bool) -> i32;
+
+        [Native, CppName(WioWindow::Native::SetMousePassthrough)]
+        fn SetMousePassthrough(id: u64, value: bool) -> i32;
+
+        [Native, CppName(WioWindow::Native::SetOpacity)]
+        fn SetOpacity(id: u64, opacity: f32) -> i32;
+
+        [Native, CppName(WioWindow::Native::GetOpacity)]
+        fn GetOpacity(id: u64, opacity: ref f32) -> i32;
+
+        [Native, CppName(WioWindow::Native::GetFrameExtents)]
+        fn GetFrameExtents(id: u64, left: ref i32, top: ref i32, right: ref i32, bottom: ref i32) -> i32;
+
+        [Native, CppName(WioWindow::Native::SetSizeLimits)]
+        fn SetSizeLimits(id: u64, minW: i32, minH: i32, maxW: i32, maxH: i32) -> i32;
+
+        [Native, CppName(WioWindow::Native::SetAspectRatio)]
+        fn SetAspectRatio(id: u64, width: i32, height: i32) -> i32;
+
+        [Native, CppName(WioWindow::Native::GetTitle)]
+        fn GetTitle(id: u64) -> string;
+
+        [Native, CppName(WioWindow::Native::GetClipboard)]
+        fn GetClipboard(id: u64) -> string;
+
+        [Native, CppName(WioWindow::Native::SetClipboard)]
+        fn SetClipboard(id: u64, text: string) -> i32;
+
+        [Native, CppName(WioWindow::Native::SetCursorMode)]
+        fn SetCursorMode(id: u64, mode: i32) -> i32;
+
+        [Native, CppName(WioWindow::Native::SetCursorShape)]
+        fn SetCursorShape(id: u64, shape: i32) -> i32;
+
+        [Native, CppName(WioWindow::Native::SetCursorPosition)]
+        fn SetCursorPosition(id: u64, x: f64, y: f64) -> i32;
+
+        [Native, CppName(WioWindow::Native::SetRawMouseMotion)]
+        fn SetRawMouseMotion(id: u64, enabled: bool) -> i32;
+
+        [Native, CppName(WioWindow::Native::RawMouseMotionSupported)]
+        fn RawMouseMotionSupported(value: ref bool) -> i32;
+
+        [Native, CppName(WioWindow::Native::GetMonitorCount)]
+        fn GetMonitorCount(count: ref i32) -> i32;
+
+        [Native, CppName(WioWindow::Native::GetMonitorName)]
+        fn GetMonitorName(index: i32) -> string;
+
+        [Native, CppName(WioWindow::Native::GetMonitorWorkArea)]
+        fn GetMonitorWorkArea(index: i32, x: ref i32, y: ref i32, width: ref i32, height: ref i32) -> i32;
+
+        [Native, CppName(WioWindow::Native::GetMonitorPosition)]
+        fn GetMonitorPosition(index: i32, x: ref i32, y: ref i32) -> i32;
+
+        [Native, CppName(WioWindow::Native::GetMonitorPhysicalSize)]
+        fn GetMonitorPhysicalSize(index: i32, width: ref i32, height: ref i32) -> i32;
+
+        [Native, CppName(WioWindow::Native::GetMonitorScale)]
+        fn GetMonitorScale(index: i32, x: ref f32, y: ref f32) -> i32;
+
+        [Native, CppName(WioWindow::Native::GetVideoModeCount)]
+        fn GetVideoModeCount(index: i32, count: ref i32) -> i32;
+
+        [Native, CppName(WioWindow::Native::GetVideoMode)]
+        fn GetVideoMode(index: i32, modeIndex: i32, width: ref i32, height: ref i32, redBits: ref i32, greenBits: ref i32, blueBits: ref i32, refreshRate: ref i32) -> i32;
+
+        [Native, CppName(WioWindow::Native::SetFullscreen)]
+        fn SetFullscreen(id: u64, monitorIndex: i32, width: i32, height: i32, refresh: i32) -> i32;
+
+        [Native, CppName(WioWindow::Native::SetWindowed)]
+        fn SetWindowed(id: u64, x: i32, y: i32, width: i32, height: i32) -> i32;
+
+        [Native, CppName(WioWindow::Native::RestoreWindowed)]
+        fn RestoreWindowed(id: u64) -> i32;
+
+        [Native, CppName(WioWindow::Native::ReleaseContext)]
+        fn ReleaseContext(id: u64) -> i32;
+
+        [Native, CppName(WioWindow::Native::GetEventCount)]
+        fn GetEventCount(id: u64, count: ref i32, dropped: ref u32, droppedPaths: ref u32) -> i32;
+
+        [Native, CppName(WioWindow::Native::GetEvent)]
+        fn GetEvent(id: u64, index: i32, kind: ref i32, a: ref i32, b: ref i32, c: ref i32, d: ref i32, x: ref f64, y: ref f64) -> i32;
+
+        [Native, CppName(WioWindow::Native::GetDropPath)]
+        fn GetDropPath(id: u64, index: i32) -> string;
+
+        [Native, CppName(WioWindow::Native::GetGamepad)]
+        fn GetGamepad(index: i32, connected: ref bool, buttons: ref i32, lx: ref f32, ly: ref f32, rx: ref f32, ry: ref f32, lt: ref f32, rt: ref f32) -> i32;
+
+        [Native, CppName(WioWindow::Native::SetIcon)]
+        fn SetIcon(id: u64, width: i32, height: i32, rgbaHex: string) -> i32;
+
+        [Native, CppName(WioWindow::Native::ResetIcon)]
+        fn ResetIcon(id: u64) -> i32;
+
+        [Native, CppName(WioWindow::Native::SetCustomCursor)]
+        fn SetCustomCursor(id: u64, width: i32, height: i32, rgbaHex: string, hotX: i32, hotY: i32) -> i32;
+
+        [Native, CppName(WioWindow::Native::GetCursorMode)]
+        fn GetCursorMode(id: u64, mode: ref i32) -> i32;
+
+        [Native, CppName(WioWindow::Native::IsContextCurrent)]
+        fn IsContextCurrent(id: u64, value: ref bool) -> i32;
+
+        [Native, CppName(WioWindow::Native::GetDeviceEventCount)]
+        fn GetDeviceEventCount(count: ref i32, dropped: ref u32) -> i32;
+
+        [Native, CppName(WioWindow::Native::GetDeviceEvent)]
+        fn GetDeviceEvent(index: i32, kind: ref i32, slot: ref i32) -> i32;
+
+        [Native, CppName(WioWindow::Native::GetJoystickInfo)]
+        fn GetJoystickInfo(slot: i32, connected: ref bool, mapped: ref bool, axes: ref i32, buttons: ref i32, hats: ref i32) -> i32;
+
+        [Native, CppName(WioWindow::Native::GetJoystickName)]
+        fn GetJoystickName(slot: i32, guid: bool) -> string;
+
+        [Native, CppName(WioWindow::Native::GetJoystickAxis)]
+        fn GetJoystickAxis(slot: i32, index: i32, value: ref f32) -> i32;
+
+        [Native, CppName(WioWindow::Native::GetJoystickButton)]
+        fn GetJoystickButton(slot: i32, index: i32, value: ref bool) -> i32;
+
+        [Native, CppName(WioWindow::Native::GetJoystickHat)]
+        fn GetJoystickHat(slot: i32, index: i32, bits: ref i32) -> i32;
+
+        [Native, CppName(WioWindow::Native::UpdateGamepadMappings)]
+        fn UpdateGamepadMappings(mappings: string) -> i32;
+
+        [Native, CppName(WioWindow::Native::GetKeyScancode)]
+        fn GetKeyScancode(key: i32, scancode: ref i32) -> i32;
+
+        [Native, CppName(WioWindow::Native::GetKeyName)]
+        fn GetKeyName(key: i32, scancode: i32) -> string;
+        [Native, CppName(WioWindow::Native::PostEmptyEvent)]
+        fn PostEmptyEvent() -> i32;
+
+        [Native, CppName(WioWindow::Native::GetWindowCount)]
+        fn GetWindowCount(count: ref i32) -> i32;
+
+        [Native, CppName(WioWindow::Native::GetFrameNumber)]
+        fn GetFrameNumber(number: ref u64) -> i32;
+
+        [Native, CppName(WioWindow::Native::SetBorderless)]
+        fn SetBorderless(id: u64, monitorIndex: i32, workArea: bool) -> i32;
+
+        [Native, CppName(WioWindow::Native::GetWindowMode)]
+        fn GetWindowMode(id: u64, mode: ref i32) -> i32;
+
+        [Native, CppName(WioWindow::Native::CenterOnMonitor)]
+        fn CenterOnMonitor(id: u64, monitorIndex: i32) -> i32;
+
+        [Native, CppName(WioWindow::Native::GetWindowMonitorIndex)]
+        fn GetWindowMonitorIndex(id: u64, index: ref i32) -> i32;
+
+        [Native, CppName(WioWindow::Native::GetContextInfo)]
+        fn GetContextInfo(id: u64, major: ref i32, minor: ref i32, revision: ref i32, profile: ref i32, debug: ref bool, forward: ref bool) -> i32;
+
+        [Native, CppName(WioWindow::Native::IsExtensionSupported)]
+        fn IsExtensionSupported(id: u64, name: string, supported: ref bool) -> i32;
+
+        [Native, CppName(WioWindow::Native::GetInputModeFlags)]
+        fn GetInputModeFlags(id: u64, bits: ref i32) -> i32;
+
+        [Native, CppName(WioWindow::Native::SetLockKeyModifiers)]
+        fn SetLockKeyModifiers(id: u64, enabled: bool) -> i32;
+
+        [Native, CppName(WioWindow::Native::GetDropPathCount)]
+        fn GetDropPathCount(id: u64, count: ref i32) -> i32;
+
+        [Native, CppName(WioWindow::Native::GetPlatform)]
+        fn GetPlatform(platform: ref i32) -> i32;
+
+        [Native, CppName(WioWindow::Native::GetClipboardText)]
+        fn GetClipboardText() -> string;
+
+        [Native, CppName(WioWindow::Native::SetClipboardText)]
+        fn SetClipboardText(text: string) -> i32;
+
+        [Native, CppName(WioWindow::Native::GetGamepadName)]
+        fn GetGamepadName(index: i32) -> string;
+
+        [Native, CppName(WioWindow::Native::GetGamepadFrame)]
+        fn GetGamepadFrame(index: i32, connected: ref bool, buttons: ref i32, pressed: ref i32, released: ref i32, lx: ref f32, ly: ref f32, rx: ref f32, ry: ref f32, lt: ref f32, rt: ref f32) -> i32;
+
+        [Native, CppName(WioWindow::Native::SetIcons)]
+        fn SetIcons(id: u64, encoded: string, expectedCount: i32) -> i32;
+
+        [Native, CppName(WioWindow::Native::GetWindowMetrics)]
+        fn GetWindowMetrics(id: u64, width: ref i32, height: ref i32, fbWidth: ref i32,
+            fbHeight: ref i32, scaleX: ref f32, scaleY: ref f32) -> i32;
+
+        [Native, CppName(WioWindow::Native::InitializeForPlatform)]
+        fn InitializeForPlatform(platform: i32) -> i32;
+
+        [Native, CppName(WioWindow::Native::IsPlatformSupported)]
+        fn IsPlatformSupported(platform: i32, supported: ref bool) -> i32;
+
+        [Native, CppName(WioWindow::Native::GetClientApi)]
+        fn GetClientApi(id: u64, api: ref i32) -> i32;
+
+        [Native, CppName(WioWindow::Native::GetCurrentContextWindowId)]
+        fn GetCurrentContextWindowId(id: ref u64) -> i32;
+
+    }
+}

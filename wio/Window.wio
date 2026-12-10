@@ -1,0 +1,449 @@
+use Types;
+use Core;
+use Input;
+use InputTypes;
+use Internal::Native;
+use std::result;
+
+realm WioWindow {
+    object Window {
+        private id: u64;
+        private input: InputState;
+
+        // Prefer CreateWindow: construction itself cannot return a Result.
+        OnConstruct(config: view WindowConfig) {
+            self.id = Internal::CreateWindow(
+                config.width, config.height, config.title,
+                config.resizable, config.visible,
+                config.clientApi == ClientApi::OpenGL,
+                config.contextMajor, config.contextMinor, config.debugContext,
+                config.decorated, config.floating, config.maximized, config.focused,
+                config.transparentFramebuffer, config.focusOnShow, config.samples,
+                config.contextProfile.Value(), config.forwardCompatible, config.srgb, config.doubleBuffer,
+                config.redBits, config.greenBits, config.blueBits, config.alphaBits,
+                config.depthBits, config.stencilBits, config.scaleToMonitor, config.scaleFramebuffer,
+                config.shareContext);
+
+            self.input = InputState(self.id);
+        }
+
+        OnDestruct() {
+            if (self.id != 0u64) {
+                Internal::Abandon(self.id);
+            }
+        }
+
+        public fn GetInput() -> InputState {
+            return self.input;
+        }
+
+        public fn IsAlive() -> bool {
+            return Internal::IsAlive(self.id);
+        }
+
+        public fn Close() -> std::UnitResult {
+            return Status(Internal::Close(self.id));
+        }
+
+        public fn RequestClose() -> std::UnitResult {
+            return Status(Internal::RequestClose(self.id));
+        }
+
+        public fn ShouldClose() -> std::Result<bool> {
+            mut value = false;
+            let code = Internal::ShouldClose(self.id, ref value);
+
+            if (code != 0) return std::Err<bool>(NativeError(code));
+
+            return std::Ok<bool>(value);
+        }
+
+        public fn SetTitle(title: string) -> std::UnitResult {
+            return Status(Internal::SetTitle(self.id, title));
+        }
+
+        public fn SetSize(width: i32, height: i32) -> std::UnitResult {
+            return Status(Internal::SetSize(self.id, width, height));
+        }
+
+        public fn GetSize() -> std::Result<WindowSize> {
+            mut width = 0;
+            mut height = 0;
+            let code = Internal::GetSize(self.id, ref width, ref height);
+
+            if (code != 0) return std::Err<WindowSize>(NativeError(code));
+
+            return std::Ok<WindowSize>(WindowSize(width, height));
+        }
+
+        public fn GetFramebufferSize() -> std::Result<WindowSize> {
+            mut width = 0;
+            mut height = 0;
+            let code = Internal::GetFramebufferSize(self.id, ref width, ref height);
+
+            if (code != 0) return std::Err<WindowSize>(NativeError(code));
+
+            return std::Ok<WindowSize>(WindowSize(width, height));
+        }
+
+        public fn SetPosition(x: i32, y: i32) -> std::UnitResult {
+            return Status(Internal::SetPosition(self.id, x, y));
+        }
+
+        public fn GetPosition() -> std::Result<WindowPosition> {
+            mut x = 0;
+            mut y = 0;
+            let code = Internal::GetPosition(self.id, ref x, ref y);
+
+            if (code != 0) return std::Err<WindowPosition>(NativeError(code));
+
+            return std::Ok<WindowPosition>(WindowPosition(x, y));
+        }
+
+        public fn GetContentScale() -> std::Result<ContentScale> {
+            mut x = 0.0f32;
+            mut y = 0.0f32;
+            let code = Internal::GetContentScale(self.id, ref x, ref y);
+
+            if (code != 0) return std::Err<ContentScale>(NativeError(code));
+
+            return std::Ok<ContentScale>(ContentScale(x, y));
+        }
+
+        public fn MakeContextCurrent() -> std::UnitResult {
+            return Status(Internal::MakeContextCurrent(self.id));
+        }
+
+        public fn SwapBuffers() -> std::UnitResult {
+            return Status(Internal::SwapBuffers(self.id));
+        }
+
+        public fn SetSwapInterval(interval: i32) -> std::UnitResult {
+            return Status(Internal::SetSwapInterval(self.id, interval));
+        }
+
+        public fn Show() -> std::UnitResult {
+            return Status(Internal::Show(self.id));
+        }
+
+        public fn Hide() -> std::UnitResult {
+            return Status(Internal::Hide(self.id));
+        }
+
+        public fn Focus() -> std::UnitResult {
+            return Status(Internal::Focus(self.id));
+        }
+
+        public fn Minimize() -> std::UnitResult {
+            return Status(Internal::Minimize(self.id));
+        }
+
+        public fn Maximize() -> std::UnitResult {
+            return Status(Internal::Maximize(self.id));
+        }
+
+        public fn Restore() -> std::UnitResult {
+            return Status(Internal::Restore(self.id));
+        }
+
+        public fn RequestAttention() -> std::UnitResult {
+            return Status(Internal::RequestAttention(self.id));
+        }
+
+        public fn CancelClose() -> std::UnitResult {
+            return Status(Internal::CancelClose(self.id));
+        }
+
+        public fn GetState() -> std::Result<WindowState> {
+            mut bits = 0;
+            let code = Internal::GetWindowFlags(self.id, ref bits);
+
+            if (code != 0) return std::Err<WindowState>(NativeError(code));
+
+            return std::Ok<WindowState>(WindowState((bits & 1) != 0, (bits & 2) != 0, (bits & 4) != 0, (bits & 8) != 0, (bits & 16) != 0, (bits & 32) != 0, (bits & 64) != 0, (bits & 128) != 0, (bits & 256) != 0, (bits & 512) != 0, (bits & 1024) != 0, (bits & 2048) != 0, (bits & 4096) != 0));
+        }
+
+        public fn SetResizable(value: bool) -> std::UnitResult {
+            return Status(Internal::SetResizable(self.id, value));
+        }
+
+        public fn SetDecorated(value: bool) -> std::UnitResult {
+            return Status(Internal::SetDecorated(self.id, value));
+        }
+
+        public fn SetFloating(value: bool) -> std::UnitResult {
+            return Status(Internal::SetFloating(self.id, value));
+        }
+
+        public fn SetAutoIconify(value: bool) -> std::UnitResult {
+            return Status(Internal::SetAutoIconify(self.id, value));
+        }
+
+        public fn SetFocusOnShow(value: bool) -> std::UnitResult {
+            return Status(Internal::SetFocusOnShow(self.id, value));
+        }
+
+        public fn SetMousePassthrough(value: bool) -> std::UnitResult {
+            return Status(Internal::SetMousePassthrough(self.id, value));
+        }
+
+        public fn SetOpacity(opacity: f32) -> std::UnitResult {
+            return Status(Internal::SetOpacity(self.id, opacity));
+        }
+
+        public fn GetOpacity() -> std::Result<f32> {
+            mut value = 0.0f32;
+            let code = Internal::GetOpacity(self.id, ref value);
+
+            if (code != 0) return std::Err<f32>(NativeError(code));
+
+            return std::Ok<f32>(value);
+        }
+
+        public fn GetFrameExtents() -> std::Result<FrameExtents> {
+            mut value = FrameExtents();
+            let code = Internal::GetFrameExtents(self.id, ref value.left, ref value.top, ref value.right, ref value.bottom);
+
+            if (code != 0) return std::Err<FrameExtents>(NativeError(code));
+
+            return std::Ok<FrameExtents>(value);
+        }
+
+        public fn SetSizeLimits(minWidth: i32 = -1, minHeight: i32 = -1, maxWidth: i32 = -1, maxHeight: i32 = -1) -> std::UnitResult {
+            return Status(Internal::SetSizeLimits(self.id, minWidth, minHeight, maxWidth, maxHeight));
+        }
+
+        public fn SetAspectRatio(width: i32 = -1, height: i32 = -1) -> std::UnitResult {
+            return Status(Internal::SetAspectRatio(self.id, width, height));
+        }
+
+        public fn GetTitle() -> std::Result<string> {
+            let value = Internal::GetTitle(self.id);
+            let code = Internal::LastCode();
+
+            if (code != 0) return std::Err<string>(NativeError(code));
+
+            return std::Ok<string>(value);
+        }
+
+        public fn GetClipboard() -> std::Result<string> {
+            let value = Internal::GetClipboard(self.id);
+            let code = Internal::LastCode();
+
+            if (code != 0) return std::Err<string>(NativeError(code));
+
+            return std::Ok<string>(value);
+        }
+
+        public fn SetClipboard(text: string) -> std::UnitResult {
+            return Status(Internal::SetClipboard(self.id, text));
+        }
+
+        public fn SetCursorMode(mode: CursorMode) -> std::UnitResult {
+            return Status(Internal::SetCursorMode(self.id, mode.Value()));
+        }
+
+        public fn SetCursorShape(shape: CursorShape) -> std::UnitResult {
+            return Status(Internal::SetCursorShape(self.id, shape.Value()));
+        }
+
+        public fn GetId() -> u64 {
+            return self.id;
+        }
+
+        public fn SetIcon(width: i32, height: i32, rgbaHex: string) -> std::UnitResult {
+            return Status(Internal::SetIcon(self.id, width, height, rgbaHex));
+        }
+
+        public fn ResetIcon() -> std::UnitResult {
+            return Status(Internal::ResetIcon(self.id));
+        }
+
+        public fn SetCustomCursor(width: i32, height: i32, rgbaHex: string, hotX: i32 = 0, hotY: i32 = 0) -> std::UnitResult {
+            return Status(Internal::SetCustomCursor(self.id, width, height, rgbaHex, hotX, hotY));
+        }
+
+        // Returns CursorMode.Value(); primitive out-ref at the native boundary.
+        public fn GetCursorMode() -> std::Result<i32> {
+            mut value = 0;
+            let code = Internal::GetCursorMode(self.id, ref value);
+
+            if (code != 0) return std::Err<i32>(NativeError(code));
+
+            return std::Ok<i32>(value);
+        }
+
+        public fn IsContextCurrent() -> std::Result<bool> {
+            mut value = false;
+            let code = Internal::IsContextCurrent(self.id, ref value);
+
+            if (code != 0) return std::Err<bool>(NativeError(code));
+
+            return std::Ok<bool>(value);
+        }
+
+        public fn SetCursorPosition(x: f64, y: f64) -> std::UnitResult {
+            return Status(Internal::SetCursorPosition(self.id, x, y));
+        }
+
+        public fn SetRawMouseMotion(enabled: bool) -> std::UnitResult {
+            return Status(Internal::SetRawMouseMotion(self.id, enabled));
+        }
+
+        public fn SetFullscreen(monitorIndex: i32 = -1, width: i32 = 0, height: i32 = 0, refreshRate: i32 = -1) -> std::UnitResult {
+            return Status(Internal::SetFullscreen(self.id, monitorIndex, width, height, refreshRate));
+        }
+
+        public fn SetWindowed(x: i32, y: i32, width: i32, height: i32) -> std::UnitResult {
+            return Status(Internal::SetWindowed(self.id, x, y, width, height));
+        }
+
+        public fn RestoreWindowed() -> std::UnitResult {
+            return Status(Internal::RestoreWindowed(self.id));
+        }
+
+        public fn ReleaseContext() -> std::UnitResult {
+            return Status(Internal::ReleaseContext(self.id));
+        }
+
+        public fn GetEventInfo() -> std::Result<EventInfo> {
+            mut value = EventInfo();
+            let code = Internal::GetEventCount(self.id, ref value.count, ref value.dropped, ref value.droppedPaths);
+
+            if (code != 0) return std::Err<EventInfo>(NativeError(code));
+
+            return std::Ok<EventInfo>(value);
+        }
+
+        public fn GetEvent(index: i32) -> std::Result<WindowEvent> {
+            mut value = WindowEvent();
+            let code = Internal::GetEvent(self.id, index, ref value.kind, ref value.a, ref value.b, ref value.c, ref value.d, ref value.x, ref value.y);
+
+            if (code != 0) return std::Err<WindowEvent>(NativeError(code));
+
+            return std::Ok<WindowEvent>(value);
+        }
+
+        public fn GetDropPath(index: i32) -> std::Result<string> {
+            let value = Internal::GetDropPath(self.id, index);
+            let code = Internal::LastCode();
+
+            if (code != 0) return std::Err<string>(NativeError(code));
+
+            return std::Ok<string>(value);
+        }
+
+        public fn GetClientApi() -> std::Result<ClientApi> {
+            mut api = 0;
+            let code = Internal::GetClientApi(self.id, ref api);
+            if (code != 0) return std::Err<ClientApi>(NativeError(code));
+            if (api == 1) return std::Ok<ClientApi>(ClientApi::OpenGL);
+            return std::Ok<ClientApi>(ClientApi::None);
+        }
+
+        public fn GetMetrics() -> std::Result<WindowMetrics> {
+            mut value = WindowMetrics();
+            let code = Internal::GetWindowMetrics(self.id, ref value.width, ref value.height,
+                ref value.framebufferWidth, ref value.framebufferHeight, ref value.scaleX, ref value.scaleY);
+            if (code != 0) return std::Err<WindowMetrics>(NativeError(code));
+            return std::Ok<WindowMetrics>(value);
+        }
+
+        // Encode on the Wio side; native code validates the full batch before applying.
+        public fn SetIcons(images: view WindowIcon[]) -> std::UnitResult {
+            if (images.Count() == 0usize or images.Count() > 16usize) {
+                return std::ErrUnit(std::MakeResultError(std::ResultDomain::custom, -4, "Expected 1..16 icon images"));
+            }
+            mut encoded = "";
+            for (image in images) {
+                if (image.width <= 0 or image.height <= 0 or image.width > 1024 or image.height > 1024) {
+                    return std::ErrUnit(std::MakeResultError(std::ResultDomain::custom, -4, "Invalid icon dimensions"));
+                }
+                if (encoded != "") {
+                    encoded += ";";
+                }
+                encoded += $"${image.width}x${image.height}:${image.rgbaHex}";
+            }
+            return Status(Internal::SetIcons(self.id, encoded, images.Count() fit i32));
+        }
+
+        public fn SetBorderless(monitorIndex: i32 = -1, workArea: bool = false) -> std::UnitResult {
+            return Status(Internal::SetBorderless(self.id, monitorIndex, workArea));
+        }
+
+        public fn GetMode() -> std::Result<WindowMode> {
+            mut value = 0;
+            let code = Internal::GetWindowMode(self.id, ref value);
+            if (code != 0) return std::Err<WindowMode>(NativeError(code));
+            if (value == 2) return std::Ok<WindowMode>(WindowMode::Fullscreen);
+            if (value == 1) return std::Ok<WindowMode>(WindowMode::Borderless);
+            return std::Ok<WindowMode>(WindowMode::Windowed);
+        }
+
+        public fn CenterOnMonitor(monitorIndex: i32 = -1) -> std::UnitResult {
+            return Status(Internal::CenterOnMonitor(self.id, monitorIndex));
+        }
+
+        public fn GetMonitorIndex() -> std::Result<i32> {
+            mut value = 0;
+            let code = Internal::GetWindowMonitorIndex(self.id, ref value);
+            if (code != 0) return std::Err<i32>(NativeError(code));
+            return std::Ok<i32>(value);
+        }
+
+        public fn GetContextInfo() -> std::Result<ContextInfo> {
+            mut value = ContextInfo();
+            let code = Internal::GetContextInfo(self.id, ref value.major, ref value.minor,
+                ref value.revision, ref value.profile, ref value.debug, ref value.forwardCompatible);
+            if (code != 0) return std::Err<ContextInfo>(NativeError(code));
+            return std::Ok<ContextInfo>(value);
+        }
+
+        public fn IsExtensionSupported(name: string) -> std::Result<bool> {
+            mut value = false;
+            let code = Internal::IsExtensionSupported(self.id, name, ref value);
+            if (code != 0) return std::Err<bool>(NativeError(code));
+            return std::Ok<bool>(value);
+        }
+
+        public fn GetInputModes() -> std::Result<InputModeState> {
+            mut bits = 0;
+            let code = Internal::GetInputModeFlags(self.id, ref bits);
+            if (code != 0) return std::Err<InputModeState>(NativeError(code));
+            return std::Ok<InputModeState>(InputModeState((bits & 1) != 0, (bits & 2) != 0));
+        }
+
+        public fn SetLockKeyModifiers(enabled: bool) -> std::UnitResult {
+            return Status(Internal::SetLockKeyModifiers(self.id, enabled));
+        }
+
+        // An owned copy survives subsequent pumps and window destruction.
+        public fn GetEventSnapshot() -> std::Result<EventSnapshot> {
+            let frame = GetFrameNumber?();
+            let info = self.GetEventInfo?();
+            mut pathsCount = 0;
+            let code = Internal::GetDropPathCount(self.id, ref pathsCount);
+            if (code != 0) return std::Err<EventSnapshot>(NativeError(code));
+            mut events: WindowEvent[] = [];
+            mut paths: string[] = [];
+            events.Reserve(info.count fit usize);
+            paths.Reserve(pathsCount fit usize);
+            for (mut index = 0; index < info.count; index += 1) {
+                events.Push(self.GetEvent?(index));
+            }
+            for (mut index = 0; index < pathsCount; index += 1) {
+                paths.Push(self.GetDropPath?(index));
+            }
+            return std::Ok<EventSnapshot>(EventSnapshot(frame, events, paths, info.dropped, info.droppedPaths));
+        }
+
+    }
+
+    fn CreateWindow(config: view WindowConfig) -> std::Result<Window> {
+        let window = Window(config);
+
+        if (not window.IsAlive()) return std::Err<Window>(NativeError(Internal::LastCode()));
+
+        return std::Ok<Window>(window);
+    }
+}

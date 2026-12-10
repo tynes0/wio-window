@@ -1,0 +1,194 @@
+use WioWindow;
+use std::console as console;
+use std::result;
+
+fn Run(smoke: bool) -> std::UnitResult {
+    mut config = WioWindow::WindowConfig();
+    config.title = "WioWindow — standalone desktop";
+    config.visible = not smoke;
+
+    let window = WioWindow::CreateWindow?(ref config);
+
+    if (smoke) {
+        let alias = window;
+        let input = window.GetInput();
+        let size = window.GetSize?();
+
+        if (size.width <= 0 or size.height <= 0) {
+            return std::ErrUnit(std::MakeResultError(std::ResultDomain::custom, 100, "Invalid window dimensions"));
+        }
+
+        let second = WioWindow::CreateWindow?(ref config);
+
+        if (not second.IsAlive()) {
+            return std::ErrUnit(std::MakeResultError(std::ResultDomain::custom, 101, "Second window invalid"));
+        }
+
+        WioWindow::PollEvents?();
+        let frame = WioWindow::GetFrameNumber?();
+        let metrics = window.GetMetrics?();
+        let snapshot = window.GetEventSnapshot?();
+        WioWindow::GetDeviceEventSnapshot?();
+        WioWindow::GetGamepadFrame?(0);
+        WioWindow::GetPlatform?();
+        if (frame == 0u64 or snapshot.frame != frame or metrics.width != size.width or
+            WioWindow::GetWindowCount?() != 2 or window.GetMode?() != WioWindow::WindowMode::Windowed or
+            window.GetClientApi?() != WioWindow::ClientApi::None or WioWindow::GetCurrentContextWindowId?() != 0u64) {
+            return std::ErrUnit(std::MakeResultError(std::ResultDomain::custom, 112, "Window metrics or frame contract failed"));
+        }
+        if (not window.GetContextInfo().IsError()) {
+            return std::ErrUnit(std::MakeResultError(std::ResultDomain::custom, 113, "No-context query accepted"));
+        }
+        let invalidIcons: WioWindow::WindowIcon[] = [WioWindow::WindowIcon(1, 1, "bad")];
+        if (not window.SetIcons(ref invalidIcons).IsError()) {
+            return std::ErrUnit(std::MakeResultError(std::ResultDomain::custom, 114, "Invalid icon set accepted"));
+        }
+
+        if (window.GetId() == second.GetId() or window.IsContextCurrent?()) {
+            return std::ErrUnit(std::MakeResultError(std::ResultDomain::custom, 110, "Window identity or context invalid"));
+        }
+        if (not window.SetIcon(1, 1, "bad").IsError()) {
+            return std::ErrUnit(std::MakeResultError(std::ResultDomain::custom, 111, "Invalid RGBA icon accepted"));
+        }
+        WioWindow::GetDeviceEventInfo?();
+        WioWindow::GetJoystickInfo?(0);
+        window.GetCursorMode?();
+        WioWindow::GetKeyScancode?(WioWindow::Key::A);
+
+        let initialTitle = window.GetTitle?();
+        window.SetTitle?("WioWindow smoke");
+        let updatedTitle = window.GetTitle?();
+        if (initialTitle != config.title or updatedTitle != "WioWindow smoke") {
+            return std::ErrUnit(std::MakeResultError(std::ResultDomain::custom, 106, "Window title roundtrip failed"));
+        }
+
+        let state = window.GetState?();
+        if (state.visible or state.fullscreen) {
+            return std::ErrUnit(std::MakeResultError(std::ResultDomain::custom, 107, "Hidden window state invalid"));
+        }
+
+        window.SetSizeLimits?(320, 240, -1, -1);
+        window.SetAspectRatio?();
+        window.SetResizable?(false);
+        window.SetResizable?(true);
+        window.GetFrameExtents?();
+        let monitorCount = WioWindow::GetMonitorCount?();
+        if (monitorCount > 0) {
+            WioWindow::GetVideoMode?();
+            WioWindow::GetMonitorName?();
+            WioWindow::GetMonitorInfo?();
+            WioWindow::GetMonitors?();
+            WioWindow::GetVideoModes?();
+        }
+
+        let key = input.GetKey?(WioWindow::Key::Space);
+        input.GetPointer?();
+        input.GetModifiers?();
+        input.GetMouseButton?(WioWindow::MouseButton::Left);
+        let characters = input.GetCharacters?();
+
+        if (key.pressed or key.released or key.repeated or characters.codepoints.Count() != 0usize) {
+            return std::ErrUnit(std::MakeResultError(std::ResultDomain::custom, 104, "Unexpected input in hidden window"));
+        }
+
+        window.RequestClose?();
+        window.CancelClose?();
+        if (alias.ShouldClose?()) {
+            return std::ErrUnit(std::MakeResultError(std::ResultDomain::custom, 108, "CancelClose failed"));
+        }
+        window.RequestClose?();
+        WioWindow::PollEvents?();
+        let events = window.GetEventInfo?();
+        let ownedEvents = window.GetEventSnapshot?();
+        mut sawClose = false;
+        for (mut index = 0; index < events.count; index += 1) {
+            let event = window.GetEvent?(index);
+            if (event.kind == WioWindow::WindowEventKind::CloseRequested.Value()) {
+                sawClose = true;
+            }
+        }
+        if (not sawClose or ownedEvents.events.Count() != (events.count fit usize)) {
+            return std::ErrUnit(std::MakeResultError(std::ResultDomain::custom, 109, "Close event was not published"));
+        }
+
+        if (not alias.ShouldClose?()) {
+            return std::ErrUnit(std::MakeResultError(std::ResultDomain::custom, 102, "Alias did not observe close flag"));
+        }
+
+        window.Close?();
+
+        // Closing through another handle must be safe and idempotent.
+        alias.Close?();
+
+        if (alias.IsAlive() or not second.IsAlive() or not alias.GetSize().IsError()) {
+            return std::ErrUnit(std::MakeResultError(std::ResultDomain::custom, 103, "Window lifetime invariant failed"));
+        }
+
+        if (not input.GetKey(WioWindow::Key::Space).IsError()) {
+            return std::ErrUnit(std::MakeResultError(std::ResultDomain::custom, 105, "Closed window input remained accessible"));
+        }
+
+        second.Close?();
+    } else {
+        let input = window.GetInput();
+
+        while (not window.ShouldClose?()) {
+            WioWindow::WaitEvents?(0.05);
+
+            if (input.IsKeyPressed?(WioWindow::Key::Escape)) {
+                window.RequestClose?();
+            }
+
+            if (input.IsKeyPressed?(WioWindow::Key::Space)) {
+                console::PrintLine("Space pressed");
+            }
+            if (input.IsKeyPressed?(WioWindow::Key::F11)) {
+                if (window.GetMode?() == WioWindow::WindowMode::Windowed) {
+                    window.SetBorderless?();
+                } else {
+                    window.RestoreWindowed?();
+                }
+            }
+        }
+
+        window.Close?();
+    }
+
+    return std::OkUnit();
+}
+
+fn Entry(args: string[]) -> i32 {
+    mut smoke = false;
+
+    for (arg in args) {
+        if (arg == "--smoke") {
+            smoke = true;
+        }
+    }
+
+    let startup = WioWindow::Initialize();
+
+    if (startup.IsError()) {
+        console::PrintLine(startup.ErrorValue().message);
+        return 1;
+    }
+
+    let result = Run(smoke);
+    let stopped = WioWindow::Shutdown();
+
+    if (result.IsError()) {
+        console::PrintLine(result.ErrorValue().message);
+        return 2;
+    }
+
+    if (stopped.IsError()) {
+        console::PrintLine(stopped.ErrorValue().message);
+        return 3;
+    }
+
+    if (smoke) {
+        console::PrintLine("WioWindow smoke: OK");
+    }
+
+    return 0;
+}

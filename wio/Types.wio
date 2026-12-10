@@ -1,0 +1,273 @@
+realm WioWindow {
+    enum ClientApi {
+        None,
+        OpenGL
+    }
+
+    component WindowSize {
+        public width: i32;
+        public height: i32;
+    }
+
+    component WindowPosition {
+        public x: i32;
+        public y: i32;
+    }
+
+    component ContentScale {
+        public x: f32;
+        public y: f32;
+    }
+
+    [Type(i32)]
+    enum ContextProfile {
+        Any = 0, Core = 1, Compatibility = 2
+    }
+
+    [Type(i32)]
+    enum WindowMode {
+        Windowed = 0, Borderless = 1, Fullscreen = 2
+    }
+
+    [Type(i32)]
+    enum PlatformKind {
+        Unknown = 0, Windows = 1, MacOS = 2, X11 = 3, Wayland = 4, Headless = 5
+    }
+
+    component WindowConfig {
+        public title: string = "WioWindow";
+        public width: i32 = 1280;
+        public height: i32 = 720;
+        public resizable: bool = true;
+        public visible: bool = true;
+        public clientApi: ClientApi = ClientApi::None;
+        public contextMajor: i32 = 4;
+        public contextMinor: i32 = 5;
+        public debugContext: bool = false;
+        public decorated: bool = true;
+        public floating: bool = false;
+        public maximized: bool = false;
+        public focused: bool = true;
+        public transparentFramebuffer: bool = false;
+        public focusOnShow: bool = true;
+        public samples: i32 = 0;
+        public contextProfile: ContextProfile = ContextProfile::Core;
+        public forwardCompatible: bool = true;
+        public srgb: bool = false;
+        public doubleBuffer: bool = true;
+        public redBits: i32 = 8;
+        public greenBits: i32 = 8;
+        public blueBits: i32 = 8;
+        public alphaBits: i32 = 8;
+        public depthBits: i32 = 24;
+        public stencilBits: i32 = 8;
+        public scaleToMonitor: bool = false;
+        public scaleFramebuffer: bool = true;
+        public shareContext: u64 = 0u64;
+    }
+
+    [Type(i32)]
+    enum CursorMode {
+        Normal = 0,
+        Hidden = 1,
+        Disabled = 2,
+        Captured = 3
+    }
+
+    [Type(i32)]
+    enum CursorShape {
+        Default = 0, Arrow = 1, IBeam = 2, Crosshair = 3, Hand = 4,
+        ResizeEW = 5, ResizeNS = 6, ResizeNWSE = 7, ResizeNESW = 8,
+        ResizeAll = 9, NotAllowed = 10
+    }
+
+    [Type(i32)]
+    enum WindowEventKind {
+        Moved = 1, Resized = 2, FramebufferResized = 3, CloseRequested = 4,
+        Refreshed = 5, FocusChanged = 6, Minimized = 7, Maximized = 8,
+        ScaleChanged = 9, CursorEntered = 10, KeyChanged = 11,
+        MouseButtonChanged = 12, CursorMoved = 13, Scrolled = 14,
+        Character = 15, FilesDropped = 16
+    }
+
+    [Type(i32)]
+    enum InputAction {
+        Release = 0,
+        Press = 1,
+        Repeat = 2
+    }
+
+    component WindowEvent {
+        public kind: i32;
+        public a: i32;
+        public b: i32;
+        public c: i32;
+        public d: i32;
+        public x: f64;
+        public y: f64;
+    }
+
+    component EventInfo {
+        public count: i32;
+        public dropped: u32;
+        public droppedPaths: u32;
+    }
+
+    component WindowState {
+        public visible: bool;
+        public focused: bool;
+        public minimized: bool;
+        public maximized: bool;
+        public resizable: bool;
+        public decorated: bool;
+        public floating: bool;
+        public hovered: bool;
+        public fullscreen: bool;
+        public transparentFramebuffer: bool;
+        public autoIconify: bool;
+        public focusOnShow: bool;
+        public mousePassthrough: bool;
+    }
+
+    component FrameExtents {
+        public left: i32;
+        public top: i32;
+        public right: i32;
+        public bottom: i32;
+    }
+
+    component MonitorWorkArea {
+        public x: i32;
+        public y: i32;
+        public width: i32;
+        public height: i32;
+    }
+
+    component VideoMode {
+        public width: i32;
+        public height: i32;
+        public redBits: i32;
+        public greenBits: i32;
+        public blueBits: i32;
+        public refreshRate: i32;
+    }
+
+    [Type(i32)]
+    enum GamepadButton {
+        A = 0, B = 1, X = 2, Y = 3, LeftBumper = 4, RightBumper = 5,
+        Back = 6, Start = 7, Guide = 8, LeftThumb = 9, RightThumb = 10,
+        DPadUp = 11, DPadRight = 12, DPadDown = 13, DPadLeft = 14
+    }
+
+    component GamepadState {
+        public connected: bool;
+        public buttons: i32;
+        public leftX: f32;
+        public leftY: f32;
+        public rightX: f32;
+        public rightY: f32;
+        public leftTrigger: f32;
+        public rightTrigger: f32;
+    }
+
+    [Type(i32)]
+    enum DeviceEventKind {
+        JoystickConnected = 1,
+        JoystickDisconnected = 2,
+        MonitorConnected = 3,
+        MonitorDisconnected = 4
+    }
+
+    component DeviceEvent {
+        public kind: i32;
+        public slot: i32;
+    }
+
+    component DeviceEventInfo {
+        public count: i32;
+        public dropped: u32;
+    }
+
+    component JoystickInfo {
+        public connected: bool;
+        public mapped: bool;
+        public axes: i32;
+        public buttons: i32;
+        public hats: i32;
+    }
+
+    [Type(i32)]
+    enum HatDirection {
+        Centered = 0,
+        Up = 1,
+        Right = 2,
+        Down = 4,
+        Left = 8
+    }
+
+    component ContextInfo {
+        public major: i32;
+        public minor: i32;
+        public revision: i32;
+        public profile: i32;
+        public debug: bool;
+        public forwardCompatible: bool;
+    }
+
+    component InputModeState {
+        public rawMouseMotion: bool;
+        public lockKeyModifiers: bool;
+    }
+
+    component EventSnapshot {
+        public frame: u64;
+        public events: WindowEvent[];
+        public paths: string[];
+        public dropped: u32;
+        public droppedPaths: u32;
+    }
+
+    component DeviceEventSnapshot {
+        public frame: u64;
+        public events: DeviceEvent[];
+        public dropped: u32;
+    }
+
+    component GamepadFrame {
+        public connected: bool;
+        public buttons: i32;
+        public pressed: i32;
+        public released: i32;
+        public leftX: f32;
+        public leftY: f32;
+        public rightX: f32;
+        public rightY: f32;
+        public leftTrigger: f32;
+        public rightTrigger: f32;
+    }
+
+    component WindowMetrics {
+        public width: i32;
+        public height: i32;
+        public framebufferWidth: i32;
+        public framebufferHeight: i32;
+        public scaleX: f32;
+        public scaleY: f32;
+    }
+
+    component WindowIcon {
+        public width: i32;
+        public height: i32;
+        public rgbaHex: string;
+    }
+
+    component MonitorInfo {
+        public index: i32;
+        public name: string;
+        public position: WindowPosition;
+        public workArea: MonitorWorkArea;
+        public physicalSize: WindowSize;
+        public scale: ContentScale;
+        public currentMode: VideoMode;
+    }
+}

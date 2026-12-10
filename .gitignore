@@ -1,0 +1,6 @@
+.wio-build/
+build/
+cmake-build*/
+native/include/GLFW/
+native/lib/libglfw3.a
+native/GLFW-LICENSE.md

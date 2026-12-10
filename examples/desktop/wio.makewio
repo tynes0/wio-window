@@ -1,0 +1,35 @@
+schemaVersion = 1
+name = "WioWindowDesktopExample"
+template = "wio-native-app"
+
+[toolchain]
+buildDir = "build"
+config = "Debug"
+
+[wio]
+entry = "wio/Module.wio"
+target = "exe"
+sourceRoots = ["wio", "../../wio"]
+usePaths = ["wio", "../../wio"]
+includeDirs = ["../../native/include"]
+linkDirs = ["../../native/lib"]
+linkLibraries = ["glfw3", "gdi32", "user32", "shell32"]
+nativeSources = []
+backendArgs = []
+
+[host]
+enabled = false
+
+[build]
+buildDir = ".wio-build"
+config = "Debug"
+
+[outputs]
+directory = ".wio-build/interop"
+baseName = "WioWindowDemo"
+wioName = "WioWindowDemo"
+
+[run]
+passLibraryPath = false
+args = []
+workingDirectory = "."

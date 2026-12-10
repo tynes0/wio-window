@@ -1,0 +1,35 @@
+schemaVersion = 1
+name = "WioWindow"
+template = "wio-module"
+
+[toolchain]
+buildDir = "build"
+config = "Debug"
+
+[wio]
+entry = "wio/WioWindow.wio"
+target = "static"
+sourceRoots = ["wio"]
+usePaths = ["wio"]
+includeDirs = ["native/include"]
+linkDirs = ["native/lib"]
+linkLibraries = ["glfw3", "gdi32", "user32", "shell32"]
+nativeSources = []
+backendArgs = []
+
+[host]
+enabled = false
+
+[build]
+buildDir = ".wio-build"
+config = "Debug"
+
+[outputs]
+directory = ".wio-build/interop"
+baseName = "WioWindow"
+wioName = "WioWindow"
+
+[run]
+passLibraryPath = false
+args = []
+workingDirectory = "."

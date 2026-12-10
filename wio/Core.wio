@@ -1,0 +1,72 @@
+use Internal::Native;
+use Types;
+use std::result;
+
+realm WioWindow {
+    fn NativeError(code: i32) -> std::ResultError {
+        return std::MakeResultError(std::ResultDomain::custom, code, code fit i64, Internal::LastMessage());
+    }
+
+    fn Status(code: i32) -> std::UnitResult {
+        if (code != 0) return std::ErrUnit(NativeError(code));
+
+        return std::OkUnit();
+    }
+
+    fn IsInitialized() -> bool {
+        return Internal::IsInitialized();
+    }
+
+    fn Initialize() -> std::UnitResult {
+        return Status(Internal::Initialize());
+    }
+
+    fn InitializeForPlatform(platform: PlatformKind) -> std::UnitResult {
+        return Status(Internal::InitializeForPlatform(platform.Value()));
+    }
+
+    fn IsPlatformSupported(platform: PlatformKind) -> std::Result<bool> {
+        mut value = false;
+        let code = Internal::IsPlatformSupported(platform.Value(), ref value);
+        if (code != 0) return std::Err<bool>(NativeError(code));
+        return std::Ok<bool>(value);
+    }
+
+    // Zero means there is no current context belonging to a live WioWindow.
+    fn GetCurrentContextWindowId() -> std::Result<u64> {
+        mut value = 0u64;
+        let code = Internal::GetCurrentContextWindowId(ref value);
+        if (code != 0) return std::Err<u64>(NativeError(code));
+        return std::Ok<u64>(value);
+    }
+
+    fn Shutdown() -> std::UnitResult {
+        return Status(Internal::Shutdown());
+    }
+
+    fn PollEvents() -> std::UnitResult {
+        return Status(Internal::PollEvents());
+    }
+
+    fn WaitEvents(seconds: f64 = 0.05) -> std::UnitResult {
+        return Status(Internal::WaitEvents(seconds));
+    }
+
+    fn PostEmptyEvent() -> std::UnitResult {
+        return Status(Internal::PostEmptyEvent());
+    }
+
+    fn GetWindowCount() -> std::Result<i32> {
+        mut count = 0;
+        let code = Internal::GetWindowCount(ref count);
+        if (code != 0) return std::Err<i32>(NativeError(code));
+        return std::Ok<i32>(count);
+    }
+
+    fn GetFrameNumber() -> std::Result<u64> {
+        mut number = 0u64;
+        let code = Internal::GetFrameNumber(ref number);
+        if (code != 0) return std::Err<u64>(NativeError(code));
+        return std::Ok<u64>(number);
+    }
+}
