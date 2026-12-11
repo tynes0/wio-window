@@ -4,6 +4,7 @@ use Input;
 use InputTypes;
 use Internal::Native;
 use std::result;
+use std::builders;
 
 realm WioWindow {
     object Window {
@@ -263,14 +264,18 @@ realm WioWindow {
             return Status(Internal::SetCustomCursor(self.id, width, height, rgbaHex, hotX, hotY));
         }
 
-        // Returns CursorMode.Value(); primitive out-ref at the native boundary.
-        public fn GetCursorMode() -> std::Result<i32> {
+        public fn GetCursorMode() -> std::Result<CursorMode> {
             mut value = 0;
             let code = Internal::GetCursorMode(self.id, ref value);
 
-            if (code != 0) return std::Err<i32>(NativeError(code));
+            if (code != 0) return std::Err<CursorMode>(NativeError(code));
 
-            return std::Ok<i32>(value);
+            if (value == 0) return std::Ok<CursorMode>(CursorMode::Normal);
+            if (value == 1) return std::Ok<CursorMode>(CursorMode::Hidden);
+            if (value == 2) return std::Ok<CursorMode>(CursorMode::Disabled);
+            if (value == 3) return std::Ok<CursorMode>(CursorMode::Captured);
+
+            return std::Err<CursorMode>(std::MakeResultError(std::ResultDomain::custom, -6, "Unknown cursor mode"));
         }
 
         public fn IsContextCurrent() -> std::Result<bool> {
@@ -354,17 +359,37 @@ realm WioWindow {
             if (images.Count() == 0usize or images.Count() > 16usize) {
                 return std::ErrUnit(std::MakeResultError(std::ResultDomain::custom, -4, "Expected 1..16 icon images"));
             }
-            mut encoded = "";
+            // Validate byte counts before duplicating caller-owned image strings.
+            mut byteCount = 0usize;
             for (image in images) {
                 if (image.width <= 0 or image.height <= 0 or image.width > 1024 or image.height > 1024) {
                     return std::ErrUnit(std::MakeResultError(std::ResultDomain::custom, -4, "Invalid icon dimensions"));
                 }
-                if (encoded != "") {
-                    encoded += ";";
+                let expected = (image.width fit usize) * (image.height fit usize) * 8usize;
+                if (image.rgbaHex.Count() != expected) {
+                    return std::ErrUnit(std::MakeResultError(std::ResultDomain::custom, -4, "RGBA hex length mismatch"));
                 }
-                encoded += $"${image.width}x${image.height}:${image.rgbaHex}";
+
+                // Each descriptor is at most 11 bytes including separators.
+                byteCount += expected + 11usize;
+                if (byteCount > 16777216usize) {
+                    return std::ErrUnit(std::MakeResultError(std::ResultDomain::custom, -4, "Icon set exceeds 16 MiB"));
+                }
             }
-            return Status(Internal::SetIcons(self.id, encoded, images.Count() fit i32));
+
+            let encoded = std::builders::StringBuilder(byteCount);
+            mut index = 0usize;
+            for (image in images) {
+                if (index != 0usize) {
+                    encoded.Append(";");
+                }
+
+                encoded.Append($"${image.width}x${image.height}:");
+                encoded.Append(image.rgbaHex);
+                index += 1usize;
+            }
+
+            return Status(Internal::SetIcons(self.id, encoded.ToString(), images.Count() fit i32));
         }
 
         public fn SetBorderless(monitorIndex: i32 = -1, workArea: bool = false) -> std::UnitResult {

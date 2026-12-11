@@ -1,0 +1,10 @@
+schemaVersion = 1
+name = "WindowCompilerRepro"
+
+[wio]
+entry = "ObjectCleanup.wio"
+target = "exe"
+sourceRoots = ["."]
+
+[host]
+enabled = false
