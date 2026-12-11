@@ -16,7 +16,9 @@ class DependencySetup(unittest.TestCase):
     def setUp(self):
         self.temporary = tempfile.TemporaryDirectory(prefix="wiowindow-setup-test-")
         self.addCleanup(self.temporary.cleanup)
-        self.parent = Path(self.temporary.name)
+        # Production ROOT is canonical. Match that invariant in temp fixtures:
+        # Windows short paths and macOS /var -> /private/var are aliases.
+        self.parent = Path(self.temporary.name).resolve()
         self.root = self.parent / "checkout"
         self.root.mkdir()
         self.target = self.root / "native/include/GLFW/glfw3.h"
@@ -31,6 +33,12 @@ class DependencySetup(unittest.TestCase):
         values = dict(check=False, replace=False, headers_only=True, archive=None)
         values.update(changes)
         return argparse.Namespace(**values)
+
+    def test_destination_escape_is_rejected(self):
+        with patch.object(SETUP, "FILES", {self.member: ("../escape.h", SETUP.digest(b"header"))}):
+            with self.assertRaisesRegex(ValueError, "escapes the checkout"):
+                SETUP.install(self.options(check=True))
+        self.assertFalse((self.parent / "escape.h").exists())
 
     def archive(self, data=b"header"):
         archive = self.parent / "archive.zip"

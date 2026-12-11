@@ -11,7 +11,7 @@ run for this library task.
 | GCC C++20 strict warnings WindowContractMock | PASS, includes opacity rejection without mutation |
 | ASan/UBSan | Historical rc.1 evidence only; not rerun locally in this pass |
 | Compile-only C++ signature contract for 111 native declarations | PASS |
-| Dependency installer safety | PASS, 7 Python unit tests; archive/member hashes checked |
+| Dependency installer safety | PASS, 8 Python unit tests; archive/member hashes checked |
 | Wio library and all four consumer frontend checks | PASS |
 | VM real hidden desktop smoke | PASS |
 | VM input/window/lifecycle contracts | PASS, factory last-reference destruction and restart IDs |
