@@ -20,6 +20,12 @@ backendArgs = []
 [host]
 enabled = false
 
+# This distribution's GLFW archive and Wio VM runtime are Windows MinGW.
+# Do not let CMake silently choose Visual Studio for the static VM wrapper.
+[vm]
+generator = "MinGW Makefiles"
+cxxCompiler = "g++"
+
 [build]
 buildDir = ".wio-build"
 config = "Debug"

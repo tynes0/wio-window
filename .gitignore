@@ -4,3 +4,5 @@ cmake-build*/
 native/include/GLFW/
 native/lib/libglfw3.a
 native/GLFW-LICENSE.md
+__pycache__/
+*.pyc

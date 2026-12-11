@@ -1,0 +1,27 @@
+use Core;
+
+realm WioWindow {
+    // Non-owning: Application.Start owns Initialize and Application.Close owns
+    // Shutdown. Systems start after application Start and close before its Close.
+    // Keeping ownership there lets application GPU resources close while the
+    // window/context is still alive. Importing this module starts nothing.
+    system EventPump {
+        waitSeconds: f64 = 0.0;
+
+        [Start]
+        fn ValidateOwner() {
+            GetFrameNumber!();
+        }
+
+        fn Pump() -> std::UnitResult {
+            if (self.waitSeconds == 0.0) return PollEvents();
+
+            return WaitEvents(self.waitSeconds);
+        }
+
+        [Update]
+        fn PublishInput(delta: f64) {
+            self.Pump!();
+        }
+    }
+}

@@ -1,0 +1,132 @@
+use WioWindow;
+use std::console as console;
+use std::result;
+
+fn Expect(ok: bool, message: string) -> std::UnitResult {
+    if (not ok) return std::ErrUnit(std::MakeResultError(std::ResultDomain::custom, 9000, message));
+
+    return std::OkUnit();
+}
+
+fn AbandonWindow() -> std::Result<u64> {
+    mut config = WioWindow::WindowConfig();
+    config.visible = false;
+    config.focused = false;
+    config.focusOnShow = false;
+    let temporary = WioWindow::CreateWindow?(ref config);
+
+    return std::Ok<u64>(temporary.GetId());
+}
+
+fn Run() -> std::UnitResult {
+    Expect?(WioWindow::GetFrameNumber!() == 0u64, "Initial frame must be zero");
+    mut invalid = WioWindow::WindowConfig();
+    invalid.width = 0;
+    let rejected = WioWindow::CreateWindow(ref invalid);
+    Expect?(rejected.IsError() and rejected.ErrorValue().code == -4, "Invalid dimensions must be recoverable");
+
+    mut config = WioWindow::WindowConfig();
+    config.title = "WioWindow / İstanbul / 字 / 🧪";
+    config.width = 384;
+    config.height = 256;
+    config.visible = false;
+    config.focused = false;
+    config.focusOnShow = false;
+    let window = WioWindow::CreateWindow?(ref config);
+    let alias = window;
+    let input = window.GetInput();
+    Expect?(window.GetTitle!() == config.title, "UTF-8 window title roundtrip");
+    Expect?(window.GetCursorMode!() == WioWindow::CursorMode::Normal, "Typed cursor mode");
+    Expect?(not (window.GetState!().visible), "Hidden test must not show a window");
+    Expect?(window.GetContextInfo().IsError(), "No graphics context must remain explicit");
+    Expect?(window.SetSize(0, 256).IsError(), "Invalid resize must fail");
+    window.SetSize?(416, 272);
+    window.SetPosition?(31, 47);
+    WioWindow::PollEvents?();
+    let metrics = window.GetMetrics?();
+    Expect?(metrics.width == 416 and metrics.height == 272, "Logical size roundtrip");
+    Expect?(metrics.framebufferWidth > 0 and metrics.framebufferHeight > 0 and
+        metrics.scaleX > 0.0f32 and metrics.scaleY > 0.0f32, "Framebuffer and DPI metrics");
+
+    let snapshot = window.GetEventSnapshot?();
+    let snapshotCount = snapshot.events.Count();
+    let frame = WioWindow::GetFrameNumber?();
+    Expect?(snapshot.frame == frame, "Snapshot must describe the published frame");
+    WioWindow::PollEvents?();
+    Expect?(WioWindow::GetFrameNumber!() == frame + 1u64, "Exactly one publication per pump");
+    Expect?(snapshot.frame == frame and snapshot.events.Count() == snapshotCount, "Snapshot must be an owned copy");
+
+    let icons = [WioWindow::WindowIcon(1, 1, "c0c0c0ff"), WioWindow::WindowIcon(1, 1, "404040ff")];
+    window.SetIcons?(ref icons);
+    window.ResetIcon?();
+    let badIcons = [WioWindow::WindowIcon(1, 1, "bad")];
+    Expect?(window.SetIcons(ref badIcons).IsError(), "Malformed icons must fail before native mutation");
+    window.SetCustomCursor?(1, 1, "ffffffff");
+    window.SetCursorShape?(WioWindow::CursorShape::Default);
+    Expect?(window.SetCustomCursor(1, 1, "ffffffff", 1, 0).IsError(), "Invalid cursor hotspot");
+    Expect?(window.SetOpacity(-1.0f32).IsError(), "Invalid opacity");
+    Expect?(window.SetClipboard("x\0y").IsError(), "Embedded NUL must not change the clipboard");
+
+    let monitors = WioWindow::GetMonitors?();
+    Expect?(monitors.Count() > 0usize, "A real desktop monitor must be available");
+    let modes = WioWindow::GetVideoModes?();
+    Expect?(modes.Count() > 0usize, "Monitor video modes");
+    Expect?(input.GetKey(WioWindow::Key::Space).IsOk(), "Per-window input access");
+    Expect?(WioWindow::GetJoystickInfo(16).IsError(), "Out-of-range joystick slot");
+    Expect?(WioWindow::WaitEvents(0.0).IsError(), "Wait requires a positive duration");
+    Expect?(WioWindow::WaitEvents(2.0).IsError(), "Wait duration must be bounded");
+
+    window.RequestClose?();
+    window.CancelClose?();
+    Expect?(not (alias.ShouldClose!()), "Close cancellation through aliases");
+    window.RequestClose?();
+    WioWindow::PollEvents?();
+    let closeSnapshot = window.GetEventSnapshot?();
+    mut sawClose = false;
+    for (event in closeSnapshot.events) {
+        if (WioWindow::IsEvent(ref event, WioWindow::WindowEventKind::CloseRequested)) {
+            sawClose = true;
+        }
+    }
+    Expect?(sawClose and alias.ShouldClose!(), "Close flag and event must both survive publication");
+    window.Close?();
+    alias.Close?();
+    Expect?(not alias.IsAlive() and alias.GetSize().IsError(), "Explicit close is idempotent and invalidates aliases");
+    Expect?(input.GetKey(WioWindow::Key::Space).IsError(), "Input view must not keep native windows alive");
+    Expect?(closeSnapshot.events.Count() > 0usize, "Owned events survive window destruction");
+
+    let abandoned = AbandonWindow?();
+    WioWindow::PollEvents?();
+    Expect?(WioWindow::GetWindowCount!() == 0, "Last-reference release abandons the native record");
+    WioWindow::PollEvents?();
+    Expect?(WioWindow::GetWindowCount!() == 0, "Owner pump drains abandoned records");
+    WioWindow::Shutdown?();
+    WioWindow::Initialize?();
+    let restarted = WioWindow::CreateWindow?(ref config);
+    Expect?(restarted.GetId() > abandoned and not alias.IsAlive(), "IDs cannot alias windows after runtime restart");
+    restarted.Close?();
+
+    return std::OkUnit();
+}
+
+fn Entry() -> i32 {
+    let startup = WioWindow::Initialize();
+    if (startup.IsError()) {
+        console::WriteErrorLine(startup.ErrorValue().message);
+        return 1;
+    }
+
+    let result = Run();
+    let stopped = WioWindow::Shutdown();
+    if (result.IsError()) {
+        console::WriteErrorLine(result.ErrorValue().message);
+        return 2;
+    }
+    if (stopped.IsError()) {
+        console::WriteErrorLine(stopped.ErrorValue().message);
+        return 3;
+    }
+
+    console::Print!("wiowindow-contracts-ok");
+    return 0;
+}

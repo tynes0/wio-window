@@ -1,7 +1,10 @@
-# WioWindow — 0.4.0-rc.1 / standalone library
+# WioWindow — 0.4.0-rc.2 / standalone library
 
 Wio-first desktop window and input library using private GLFW 3.4 bindings.
-Target compiler: Wio 0.20.27. The root project is a static library, with
+Qualification compiler: the Wio `releases/0.20.30` development branch, including
+the Result temporary cleanup and Windows native-path quoting fixes. Published
+0.20.29 is sufficient for the original smoke, but not all new regression gates.
+The root project is a static library, with
 `wio/WioWindow.wio` as its import closure root and **no Entry function**. No C++ host
 or Application/System adapter is required. The library can be consumed as Wio
 source through `use WioWindow;`. The standalone demo is now a separate project
@@ -12,27 +15,40 @@ qualified cross-platform release or a prebuilt SDK module.
 
 Extract the archive into a **fresh directory** (or remove the old project-owned Wio sources before overlaying it). The PascalCase migration includes case-only renames and removal of the old `module.wio`; do not retain duplicate lowercase modules.
 
-The supplied archive contains GLFW 3.4 headers and the Windows x64 MinGW static
-library. To restore them in a clean checkout, run from the project root:
+The Git checkout does not contain third-party headers or binaries. Restore the
+official GLFW 3.4 headers and Windows x64 MinGW library from the project root:
 
 ```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\SetupGlfw.ps1
+python scripts/SetupGlfw.py
+python scripts/SetupGlfw.py --check
 wio project describe
 wio project check
-wio project build --backend native
 wio project build --backend vm
 
 # The library cannot run by itself. Run its separate consumer:
 Push-Location examples/desktop
-wio project run --backend native -- --smoke
 wio project run --backend vm -- --smoke
 Pop-Location
 ```
 
 A real smoke run needs a desktop session, even for hidden windows. The setup
-script downloads the official GLFW release over HTTPS without a pinned checksum.
+script pins SHA-256 for the official archive and every installed member. Existing
+modified files are preserved; `--replace` requires an explicit reviewed override.
 Use the matching compiler and architecture. Do not use the bundled MinGW archive
 with MSVC or Linux/macOS.
+
+Routine development uses VM. The VM compiles the native bridge once per native
+ABI/dependency change, then reuses it for Wio-only edits. Final acceptance is
+explicitly native:
+
+```sh
+python scripts/Validate.py --wio /path/to/wio --wio-root /path/to/toolchain --backend vm --library
+# Final build and behavioral acceptance, after VM development is green:
+python scripts/Validate.py --wio /path/to/wio --wio-root /path/to/toolchain --backend native --config Release --library
+```
+
+The runner records selected commands, output and exit status under ignored
+`build/validation/`; it does not mistake skipped hardware checks for passes.
 
 ## Use from another Wio project
 
@@ -117,6 +133,7 @@ See [ApiReference.md](ApiReference.md) for the complete source-level method and 
 | `Input`, `InputTypes` | Per-window keyboard, mouse, pointer, modifiers and Unicode |
 | `Platform` | Monitors and modes, global clipboard, platform capabilities, joystick and gamepad live/frame queries, device events |
 | `Events` | Kind checks and checked typed event decoding |
+| `Systems` | Optional non-owning `EventPump` application system |
 | `Internal/Native` | Internal declarations; no GLFW handles in the Wio API |
 
 ### Window configuration and operations
@@ -133,7 +150,8 @@ See [ApiReference.md](ApiReference.md) for the complete source-level method and 
 - Show, Hide, Focus, Minimize, Maximize, Restore, RequestAttention.
 - SetResizable, SetDecorated, SetFloating, SetAutoIconify, SetFocusOnShow,
   SetMousePassthrough, SetOpacity/GetOpacity, SetSizeLimits, SetAspectRatio.
-  Size-limit and aspect-ratio `-1` values mean unconstrained. Opacity is 0..1.
+  Size-limit and aspect-ratio `-1` values mean unconstrained. Opacity is 0..1;
+  whole-window opacity rejects a transparent framebuffer with Unsupported (-7).
 - SetFullscreen(monitorIndex = -1, width = 0, height = 0, refreshRate = -1):
   zero width and height select the current monitor mode. Positive dimensions
   request exclusive fullscreen; the backend/OS chooses the closest supported mode.
@@ -189,6 +207,7 @@ window.SetCustomCursor!(1, 1, "ffffffff", 0, 0);
 window.SetCursorShape!(WioWindow::CursorShape::Default);
 window.ResetIcon!();
 let cursorMode = window.GetCursorMode!();
+// cursorMode is CursorMode, not i32. Use .Value() only when a number is needed.
 ```
 
 Image input is tightly packed row-major RGBA8, top-left origin, exactly eight
@@ -386,15 +405,16 @@ may block. Do not mix direct GLFW operations or external glfwInit/glfwTerminate.
 
 ## Current limitations and validation
 
-This is an API-freeze candidate, not a qualified production release.
+This is a Windows x64 MinGW release candidate, not a cross-platform production
+qualification. See the current evidence and remaining gates in
+[tests/ValidationResults.md](tests/ValidationResults.md).
 
-- No System implementation or dependency. Reintroduce an optional wrapper only
-  after Wio VM System lifecycle fixes are verified.
+- `EventPump` is optional and non-owning; manual event loops remain supported.
 - Native C++ mock contract tests compile against the bundled real GLFW 3.4 header;
   they do not link a real desktop GLFW runtime or prove OS behavior.
-- Wio compiler was unavailable in the editing environment. PascalCase import
-  resolution, expanded creation arguments, multi-ref calls, string returns,
-  generic array Results, static output and native/VM smoke are unverified.
+- VM desktop smoke, application scheduling, lifecycle/validation and real
+  OpenGL sharing have automated tests. Full physical input, hotplug, DPI and
+  fullscreen matrices require manual qualification; mocks do not establish it.
 - IME composition, joystick rumble, binary image array marshaling, persistent
   monitor identities, OpenGL ES, Vulkan/D3D surface creation, independent window
   platform adapters and qualified non-Windows builds are not included.

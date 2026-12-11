@@ -1,0 +1,16 @@
+schemaVersion = 1
+name = "WioWindowApplication"
+
+[wio]
+entry = "Application.wio"
+target = "exe"
+sourceRoots = [".", "../../wio"]
+includeDirs = ["../../native/include"]
+linkDirs = ["../../native/lib"]
+linkLibraries = ["glfw3", "gdi32", "user32", "shell32"]
+
+[host]
+enabled = false
+
+[outputs]
+baseName = "WindowApplication"

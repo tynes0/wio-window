@@ -24,5 +24,7 @@ Use `wio project check` in the root library, then run a backend smoke test from
 `examples/desktop` during routine development (default VM). Test both backends for release qualification or suspected ABI /
 parity regressions. Preserve the same public behavior across backends.
 
-Keep Application/System adapters out until the VM lifecycle bug is fixed.
-Use the standalone Window and explicit core lifecycle in all consumers.
+The optional EventPump system is non-owning. Application.Start initializes the
+runtime and creates windows; Application.Close releases graphics resources,
+closes windows, and shuts down the runtime. Do not initialize or terminate GLFW
+from EventPump: system teardown runs before application teardown.
