@@ -18,6 +18,15 @@
   Windows trailing-separator quoting bugs; the required fixes are on Wio's
   releases/0.20.30 branch. The compiler patch is not claimed published here.
 
+### Qualification status
+
+Windows MinGW installed-toolchain check, four real VM/native desktop acceptance
+suites and both static library outputs pass. Raw application outputs match
+across backends. Portable mocks and dependency tools pass Windows/Linux/macOS CI;
+Linux/macOS desktop and physical-input/fullscreen/hotplug matrices remain open.
+Stable publication awaits the required upstream compiler patch and the remaining
+manual/platform qualification decisions; this branch is still a release candidate.
+
 ## 0.4.0-rc.1 — API-freeze candidate
 
 - PascalCase source modules, private native header, scripts and tests. Public import is `use WioWindow;`; the root manifest points directly to `wio/WioWindow.wio`. Remove old lowercase modules instead of overlaying a duplicate source tree.
