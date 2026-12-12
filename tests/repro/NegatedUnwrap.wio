@@ -1,0 +1,12 @@
+use std::result;
+
+fn Truth() -> std::Result<bool> {
+    return std::Ok<bool>(true);
+}
+
+fn Entry() -> i32 {
+    // 0.20.29 incorrectly negates the callable before applying forced-call !().
+    if (not Truth!()) return 1;
+
+    return 0;
+}

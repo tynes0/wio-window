@@ -3,7 +3,6 @@
 // Keep this header private to WioWindow. GLFW never crosses the public Wio API.
 #define GLFW_INCLUDE_NONE
 #include <GLFW/glfw3.h>
-#include "intrinsics.h"
 
 #include <algorithm>
 #include <array>
@@ -1123,6 +1122,9 @@ namespace WioWindow::Native {
         if (!std::isfinite(opacity) || opacity < 0 || opacity > 1) return Fail(InvalidArgument, "Opacity must be in [0, 1]");
 
         return WithWindow(id, [&](auto& r) -> Code {
+            if (glfwGetWindowAttrib(r.window, GLFW_TRANSPARENT_FRAMEBUFFER)) {
+                return Fail(Unsupported, "Whole-window opacity cannot be combined with framebuffer transparency");
+            }
             glfwSetWindowOpacity(r.window, opacity);
             return 0;
         });

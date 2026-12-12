@@ -1,6 +1,6 @@
 # WioWindow API reference
 
-Public source facade: `use WioWindow;`. All declarations below belong to realm `WioWindow`. This catalog lists source signatures, not verified compiler output. Results must be handled (`?` propagation, `!` unwrap, or explicit error handling).
+Public source facade: `use WioWindow;`. All declarations below belong to realm `WioWindow`. Results must be handled (`?` propagation, `!` unwrap, or explicit error handling). See tests/ValidationResults.md for the qualified compiler and test scope.
 
 ## Core
 
@@ -65,7 +65,7 @@ fn Window.GetId() -> u64
 fn Window.SetIcon(width: i32, height: i32, rgbaHex: string) -> std::UnitResult
 fn Window.ResetIcon() -> std::UnitResult
 fn Window.SetCustomCursor(width: i32, height: i32, rgbaHex: string, hotX: i32 = 0, hotY: i32 = 0) -> std::UnitResult
-fn Window.GetCursorMode() -> std::Result<i32>
+fn Window.GetCursorMode() -> std::Result<CursorMode>
 fn Window.IsContextCurrent() -> std::Result<bool>
 fn Window.SetCursorPosition(x: f64, y: f64) -> std::UnitResult
 fn Window.SetRawMouseMotion(enabled: bool) -> std::UnitResult
@@ -167,3 +167,17 @@ fn DecodeStateEvent(event: view WindowEvent) -> std::Result<bool>
 ## Types and configuration
 
 See [Types.wio](wio/Types.wio), [InputTypes.wio](wio/InputTypes.wio) and [Events.wio](wio/Events.wio) for enum values and component field definitions. `WindowConfig` uses defaults and can be modified before `CreateWindow`. Native methods are not public contracts. The root library has no executable Entry.
+
+## Optional application system
+
+`EventPump` publishes input before application Update. Set `waitSeconds` to zero
+for polling, or `(0, 1]` for a bounded idle wait. It does not initialize or shut
+down the runtime, own windows, or render. Its public `Pump() -> std::UnitResult`
+also permits explicit error handling outside automatic Update, which unwraps
+errors. Do not also pump manually in the same frame.
+
+The application's `[Start]` must call `Initialize` before creating windows.
+`[Close]` must release GPU resources while their context is current, then close
+windows and call `Shutdown`. System Start follows application Start; system
+teardown precedes application Close, so the pump must remain non-owning.
+See [the runnable application fixture](tests/application/Application.wio).

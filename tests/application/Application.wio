@@ -1,0 +1,47 @@
+use WioWindow;
+use std::console as console;
+use std::assert as assert;
+
+application WindowLifecycle {
+    input: WioWindow::EventPump;
+    window: WioWindow::Window?;
+    frames: i32;
+
+    [Start]
+    fn Open() {
+        WioWindow::Initialize!();
+        mut config = WioWindow::WindowConfig();
+        config.visible = false;
+        config.focused = false;
+        config.focusOnShow = false;
+        self.window = WioWindow::CreateWindow!(ref config);
+        self.input.waitSeconds = 0.001;
+    }
+
+    [Update]
+    fn Inspect() {
+        self.frames += 1;
+        assert::Expect(WioWindow::GetFrameNumber!() == (self.frames fit u64), "System publishes input before application Update");
+        let window = self.window;
+        if (window != null) {
+            assert::Expect(window.IsAlive(), "Application owns its live window");
+        }
+
+        if (self.frames == 3) {
+            self.Exit(0);
+        }
+    }
+
+    [Close]
+    fn Release() {
+        assert::Expect(WioWindow::IsInitialized(), "EventPump must not shut down its caller's runtime");
+        let window = self.window;
+        if (window != null) {
+            window.Close!();
+        }
+
+        WioWindow::Shutdown!();
+        assert::Expect(not WioWindow::IsInitialized(), "Application shutdown completes");
+        console::Print!("wiowindow-application-ok");
+    }
+}

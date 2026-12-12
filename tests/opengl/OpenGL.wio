@@ -1,0 +1,80 @@
+use WioWindow;
+use std::console as console;
+
+realm GLContract {
+    using cpp::header("GLContract.h");
+
+    [Native, CppName(WindowGLContract::CreateTexture)]
+    fn CreateTexture(id: u64, texture: ref u32) -> i32;
+
+    [Native, CppName(WindowGLContract::IsTexture)]
+    fn IsTexture(id: u64, texture: u32, exists: ref bool) -> i32;
+
+    [Native, CppName(WindowGLContract::DeleteTexture)]
+    fn DeleteTexture(id: u64, texture: u32) -> i32;
+}
+
+fn Expect(condition: bool, message: string) -> std::UnitResult {
+    if (condition) return std::OkUnit();
+
+    return std::ErrUnit(std::MakeResultError(std::ResultDomain::custom, 9001, message));
+}
+
+fn Run() -> std::UnitResult {
+    mut config = WioWindow::WindowConfig();
+    config.title = "WioWindow OpenGL contract";
+    config.visible = false;
+    config.focused = false;
+    config.clientApi = WioWindow::ClientApi::OpenGL;
+    config.contextMajor = 3;
+    config.contextMinor = 3;
+    let primary = WioWindow::CreateWindow?(ref config);
+    primary.MakeContextCurrent?();
+    let info = primary.GetContextInfo?();
+    Expect?(info.major >= 3, "OpenGL 3.3 context unavailable");
+    primary.SetSwapInterval?(0);
+    mut texture = 0u32;
+    WioWindow::Status?(GLContract::CreateTexture(primary.GetId(), ref texture));
+    primary.ReleaseContext?();
+    mut exists = false;
+    Expect?(GLContract::IsTexture(primary.GetId(), texture, ref exists) == -5,
+        "Released context must reject procedure access");
+
+    config.shareContext = primary.GetId();
+    let shared = WioWindow::CreateWindow?(ref config);
+    shared.MakeContextCurrent?();
+    WioWindow::Status?(GLContract::IsTexture(shared.GetId(), texture, ref exists));
+    Expect?(exists, "Shared context must see the primary texture");
+    Expect?(GLContract::IsTexture(primary.GetId(), texture, ref exists) == -5,
+        "A different current context must not authorize the primary window");
+    shared.SwapBuffers?();
+    shared.ReleaseContext?();
+
+    primary.MakeContextCurrent?();
+    WioWindow::Status?(GLContract::DeleteTexture(primary.GetId(), texture));
+    WioWindow::Status?(GLContract::IsTexture(primary.GetId(), texture, ref exists));
+    Expect?(not exists, "Deleted texture must no longer be an OpenGL object");
+    primary.ReleaseContext?();
+    shared.Close?();
+    primary.Close?();
+    return std::OkUnit();
+}
+
+fn Entry() -> i32 {
+    let initialized = WioWindow::Initialize();
+    if (initialized.IsError()) {
+        console::WriteErrorLine!(initialized.ErrorValue().message);
+        return 1;
+    }
+
+    let result = Run();
+    let closed = WioWindow::Shutdown();
+    if (result.IsError()) {
+        console::WriteErrorLine!(result.ErrorValue().message);
+        return 2;
+    }
+
+    if (closed.IsError()) return 3;
+    console::Print!("wiowindow-opengl-ok");
+    return 0;
+}

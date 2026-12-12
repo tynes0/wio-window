@@ -1,0 +1,31 @@
+use std::result;
+use std::console as console;
+
+mut drops: i32 = 0;
+
+object Probe {
+    private id: u64 = 17u64;
+    OnDestruct() {
+        drops += 1;
+    }
+
+    public fn Identity() -> u64 {
+        return self.id;
+    }
+}
+
+fn Construct() -> std::Result<u64> {
+    let value = Create?();
+    return std::Ok<u64>(value.Identity());
+}
+
+fn Create() -> std::Result<Probe> {
+    let value = Probe();
+    return std::Ok<Probe>(value);
+}
+
+fn Entry() -> i32 {
+    let result = Construct();
+    console::Print!($"drops=${drops};id=${result.Value()}");
+    return drops == 1 ? 0 : 1;
+}

@@ -3,14 +3,14 @@
 From the project root with a C++20 compiler (Linux/macOS shell shown):
 
 ```sh
-g++ -std=c++20 -pthread -Itests/mock -Inative/include -fsyntax-only tests/NativeBindingContract.cpp
-g++ -std=c++20 -pthread -Itests/mock -Inative/include tests/InputFrameMock.cpp -o /tmp/wiowindow-input
-/tmp/wiowindow-input
-g++ -std=c++20 -pthread -Itests/mock -Inative/include tests/WindowContractMock.cpp -o /tmp/wiowindow-contract
-/tmp/wiowindow-contract
+python scripts/SetupGlfw.py --headers-only
+cmake -S . -B build/contracts -DWIOWINDOW_ENABLE_WIO=OFF -DCMAKE_BUILD_TYPE=Debug
+cmake --build build/contracts --parallel 2
+ctest --test-dir build/contracts --output-on-failure
 ```
 
-`tests/mock/intrinsics.h` is a placeholder. Both tests use the actual bundled
+Do not add the legacy tests/mock include directory: it can shadow real GLFW.
+The native bridge no longer needs intrinsics.h. Both tests use pinned official
 GLFW 3.4 declarations and test-local implementation stubs; they never link real
 GLFW. The first tests input publication, Unicode overflow and isolation. The
 second tests lifecycle, stale IDs, owner-thread rejection/deferred destruction,
@@ -25,7 +25,18 @@ queries, multi-icon validation before OS mutation, clipboard, frame number,
 gamepad edges/disconnect, input mode flags, owned path count, worker wake and
 deferred cleanup during wait.
 
-## Windows real desktop tests (not yet run)
+## Automated Windows real desktop tests
+
+Routine development uses `python scripts/Validate.py --backend vm --library`.
+Pass `--wio` and `--wio-root` to select a toolchain explicitly. Only after VM
+development is green, use `--backend native --config Release --library` for final
+acceptance. Four suites cover desktop smoke, input/lifecycle contracts, optional
+EventPump ordering and actual OpenGL texture sharing between hidden contexts.
+The runner records evidence under ignored build/validation and preserves old
+copied CMake caches by using isolated library build paths. The root manifest
+explicitly selects MinGW to match this Windows distribution's native runtime.
+
+The following physical-input/display matrix still requires manual qualification:
 
 ```powershell
 wio project check
@@ -68,4 +79,8 @@ pass. The Wio compiler is required to validate all Wio source and ABI marshaling
 
 ## Validation on this release candidate
 
-Both C++ mock executables passed GCC with `-std=c++20 -pthread -Wall -Wextra -Werror -fsanitize=undefined` and Clang with AddressSanitizer + UndefinedBehaviorSanitizer (leak detection enabled). The compile-only binding contract checks all 111 Wio native declarations against their C++ callable signatures; it does not validate Wio marshaling. Both manifest import closures resolved with exact path spelling, and all 98 referenced GLFW functions were found in the bundled static archive. Wio compiler and real GLFW desktop runtime were not available; static library output and consumer import resolution have not been compiled/tested with Wio.
+See ValidationResults.md for current compiler/backend evidence. Earlier rc.1
+sanitizer reports are historical, not new runs. The signature-only contract does
+not establish Wio marshaling; real desktop tests do exercise it. Neither mocked
+input nor hidden windows qualify physical hotplug, keyboard layouts, fullscreen
+policy, every window manager, or Linux/macOS desktop support.

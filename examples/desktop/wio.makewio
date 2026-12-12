@@ -9,11 +9,7 @@ config = "Debug"
 [wio]
 entry = "wio/Module.wio"
 target = "exe"
-sourceRoots = ["wio", "../../wio"]
-usePaths = ["wio", "../../wio"]
-includeDirs = ["../../native/include"]
-linkDirs = ["../../native/lib"]
-linkLibraries = ["glfw3", "gdi32", "user32", "shell32"]
+sourceRoots = ["wio"]
 nativeSources = []
 backendArgs = []
 
@@ -33,3 +29,7 @@ wioName = "WioWindowDemo"
 passLibraryPath = false
 args = []
 workingDirectory = "."
+
+[dependencies.WioWindow]
+path = "../.."
+version = "0.4.0-rc.2"

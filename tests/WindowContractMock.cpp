@@ -39,6 +39,7 @@ static GLFWmonitorfun monitorCallback = nullptr;
 static bool joystickPresent = true;
 static bool failCursor = false;
 static int iconCalls = 0;
+static int opacityCalls = 0;
 static int cursorMode = GLFW_CURSOR_NORMAL;
 static float axes[] = {0.25f, -0.5f};
 static unsigned char buttons[] = {GLFW_PRESS, GLFW_RELEASE};
@@ -170,6 +171,14 @@ void glfwDestroyCursor(GLFWcursor* c) { ++cursorDestroyed; delete c; }
 void glfwSwapBuffers(GLFWwindow*) {}
 void glfwSwapInterval(int) {}
 
+void glfwSetWindowOpacity(GLFWwindow*, float) {
+    ++opacityCalls;
+}
+
+float glfwGetWindowOpacity(GLFWwindow*) {
+    return 1.0f;
+}
+
 int main() {
     using namespace WioWindow::Native;
     assert(PollEvents() == NotInitialized);
@@ -191,6 +200,10 @@ int main() {
     assert(MakeContextCurrent(b) == 0 && SwapBuffers(b) == 0);
     assert(ReleaseContext(b) == 0 && SwapBuffers(b) == NoContext);
     auto* first = Find(a)->window;
+    assert(SetOpacity(a, 0.5f) == 0 && opacityCalls == 1);
+    first->attribs[GLFW_TRANSPARENT_FRAMEBUFFER] = GLFW_TRUE;
+    assert(SetOpacity(a, 0.5f) == Unsupported && opacityCalls == 1);
+    first->attribs[GLFW_TRANSPARENT_FRAMEBUFFER] = GLFW_FALSE;
     OnResize(first, 1280, 720);
     OnFocus(first, GLFW_TRUE);
     const char* paths[] = {"one.txt", "two.txt"};

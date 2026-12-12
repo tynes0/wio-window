@@ -1,0 +1,38 @@
+name: Portable bridge contracts
+
+on: [push, pull_request, workflow_dispatch]
+
+permissions:
+  contents: read
+
+jobs:
+  mocks:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-15-intel]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: msys2/setup-msys2@v2
+        if: runner.os == 'Windows'
+        with:
+          msystem: UCRT64
+          update: false
+          install: mingw-w64-ucrt-x86_64-gcc
+      - name: Select MinGW compiler
+        if: runner.os == 'Windows'
+        shell: cmd
+        run: echo C:/msys64/ucrt64/bin>>"%GITHUB_PATH%"
+      - run: python scripts/SetupGlfw.py --headers-only
+      - name: Configure portable mocks
+        if: runner.os != 'Windows'
+        run: cmake -S . -B build/contracts -DWIOWINDOW_ENABLE_WIO=OFF -DWIOWINDOW_SANITIZE=ON -DCMAKE_BUILD_TYPE=Debug
+      - name: Configure Windows mocks
+        if: runner.os == 'Windows'
+        run: cmake -S . -B build/contracts -G Ninja -DCMAKE_CXX_COMPILER=g++ -DWIOWINDOW_ENABLE_WIO=OFF -DCMAKE_BUILD_TYPE=Debug
+      - run: cmake --build build/contracts --parallel 2
+      - run: ctest --test-dir build/contracts --output-on-failure
