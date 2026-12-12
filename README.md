@@ -1,5 +1,11 @@
 # WioWindow — 0.4.0-rc.2 / standalone library
 
+Source-package manifests/examples require **Wio 0.20.34 or newer**. Consumers
+declare `[dependencies.WioWindow]` with a local `path`; they no longer copy this
+package's source/include/link directories into their own manifests. Author-side
+short imports remain unchanged. The manifest explicitly restricts the supplied
+GLFW binary to Windows x64 MinGW/GCC. Package imports do not initialize GLFW.
+
 Wio-first desktop window and input library using private GLFW 3.4 bindings.
 Qualification compiler: the Wio `releases/0.20.30` development branch, including
 the Result temporary cleanup and Windows native-path quoting fixes. Published

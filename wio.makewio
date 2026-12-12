@@ -2,6 +2,19 @@ schemaVersion = 1
 name = "WioWindow"
 template = "wio-module"
 
+[package]
+name = "WioWindow"
+version = "0.4.0-rc.2"
+sourceRoot = "wio"
+entry = "WioWindow.wio"
+exports = ["Window", "Core", "Input", "InputTypes", "Types", "Platform", "Events", "Systems"]
+
+[native]
+platforms = ["windows"]
+architectures = ["x64"]
+toolchains = ["gcc"]
+targets = ["x86_64-w64-mingw32"]
+
 [toolchain]
 buildDir = "build"
 config = "Debug"
